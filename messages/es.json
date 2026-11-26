@@ -1336,14 +1336,18 @@
       "client_surname_in_name": "Apellido en el nombre",
       "client_inactive": "Clientes sin actividad",
       "voucher_card": "Bonos: tarjetas",
-      "voucher_online_order": "Bonos: online"
+      "voucher_online_order": "Bonos: online",
+      "agenda_question": "Agenda: preguntas",
+      "agenda_day": "Agenda: días"
     },
     "kindIntro": {
       "client_missing_accent": "Nombres y apellidos escritos sin la tilde o la ñ que suelen llevar («Dario» → «Darío», «Munoz» → «Muñoz»). Es solo una sugerencia: hay gente que escribe su nombre sin tilde, y muchos clientes extranjeros están bien como están. Salen primero los que tienen teléfono español.",
       "client_surname_in_name": "Clientes con el nombre y el apellido juntos en el campo del nombre y el apellido vacío. La propuesta separa el apellido: corrígela si hace falta antes de aplicarla, y usa el botón de intercambiar si el apellido va primero. No salen los nombres compuestos (José María, Mari Carmen), los de varias personas («Mamá y Ana») ni los de los bonos («Tus amigas del cole»).",
       "client_inactive": "Clientes activos sin reservas, bonos ni usos de bono. «Retirar cliente» lo elimina igual que en la página de Clientes, con el motivo en sus notas, y no se puede si mientras tanto ha tenido una reserva o un bono. Si es alguien que aún no ha venido, mantenlo.",
       "voucher_card": "Cada tarjeta regalo escaneada, comparada con los bonos del sistema. Si la relación está clara (un código escrito en la tarjeta, o mismo día y mismos nombres) ya viene marcada: confírmala o corrígela. Si la tarjeta es un pedido online impreso, márcalo; si no está en el sistema, márcalo también, y se dará de alta más adelante. Aquí no se cambia nada en los datos: las decisiones se convierten después en un SQL.",
-      "voucher_online_order": "Cada pedido online de bonos, comparado con los bonos del sistema que llevan su número. Los que cuadran (mismos bonos y mismo importe) se dan por buenos solos. Quedan los que faltan en el sistema, los que solo tienen bonos borrados y los que no cuadran. Aquí no se cambia nada en los datos: las decisiones se convierten después en un SQL."
+      "voucher_online_order": "Cada pedido online de bonos, comparado con los bonos del sistema que llevan su número. Los que cuadran (mismos bonos y mismo importe) se dan por buenos solos. Quedan los que faltan en el sistema, los que solo tienen bonos borrados y los que no cuadran. Aquí no se cambia nada en los datos: las decisiones se convierten después en un SQL.",
+      "agenda_question": "Las preguntas que surgieron al transcribir las agendas de papel. Tus respuestas se usan para corregir las transcripciones antes de revisar los días, así que conviene contestarlas primero. Donde la hoja o el sistema ya apuntan a una respuesta, aparece como sugerencia.",
+      "agenda_day": "Cada hoja de la agenda de papel junto a las reservas del sistema de ese día, fila a fila. Los días en que la hoja cuadra consigo misma y con el sistema se aceptan solos (puedes reabrirlos). Aquí solo se anota la decisión: los cambios se aplican después con SQL."
     },
     "tabLabel": "{label} ({count})",
     "viewOpen": "Pendientes ({count})",
@@ -1483,6 +1487,76 @@
     "orderForm": "Formulario",
     "orderFormValue": "Para {para} · De {de}",
     "orderInSystem": "En el sistema: {live} bonos activos, {paid} cobrados (pedido: {vouchers} bonos, {total})",
-    "orderNoneInSystem": "Ningún bono del sistema lleva este número de pedido."
+    "orderNoneInSystem": "Ningún bono del sistema lleva este número de pedido.",
+    "importHintAgenda": "Está en Documentos/Relaxzy/Transcripciones Agenda/extraccion/revision. Puedes volver a importarlo: lo ya decidido no cambia.",
+    "questionNumber": "Pregunta {n}",
+    "suggestedAnswer": "Respuesta sugerida",
+    "useSuggestion": "Usar",
+    "yourAnswer": "Tu respuesta",
+    "saveAnswer": "Guardar respuesta",
+    "secondPage": "Segunda hoja de esta fecha",
+    "scanZoom": "Ampliar",
+    "scanFit": "Ajustar",
+    "scanOpen": "Abrir",
+    "scanUnavailable": "No se puede mostrar el escaneo {file}. Comprueba que AGENDA_SCANS_DIR apunta a la carpeta de los escaneos y que la app se ejecuta en este ordenador.",
+    "dayCardLine": "Tarjeta: hoja {paper} · filas {rows} {mark} · sistema {system}",
+    "dayCashLine": "Efectivo: hoja {paper} · filas {rows} {mark} · sistema {system}",
+    "hoursLine": "Horas (filas/resumen)",
+    "staffLine": "Resumen del personal",
+    "rowsTitle": "Filas de la hoja",
+    "noRows": "Esta hoja no tiene reservas.",
+    "rowFlags": "Notas de la lectura",
+    "sheetFlags": "Notas de la hoja",
+    "systemOnlyTitle": "En el sistema pero no en la hoja",
+    "tipShort": "propina",
+    "therapistShort": "terapeuta",
+    "notPaid": "sin pago",
+    "voucherSold": "Bono vendido",
+    "voucherRedeemed": "Bono usado",
+    "statusCrossed": "Tachada",
+    "statusErased": "Borrada",
+    "lowConfidence": "Lectura dudosa",
+    "assignTherapist": "Terapeuta → {name}",
+    "dayOutcome": "{ok} correctas · {add} por añadir · {wrong} mal leídas · {del} por borrar",
+    "payment": {
+      "cash": "efectivo",
+      "card": "tarjeta",
+      "mixed": "mixto",
+      "online": "online",
+      "none": "sin pago",
+      "unknown": "¿método?"
+    },
+    "rowKind": {
+      "matched": "Coincide",
+      "missing": "No está en el sistema",
+      "sale": "Venta de bono sin reserva en el sistema (se revisa en las pestañas de bonos)",
+      "skipped": "Tachada o borrada en la hoja"
+    },
+    "rowOutcome": {
+      "ok": "Correcta",
+      "add": "Añadir",
+      "wrong": "Mal leída",
+      "ignore": "Ignorar"
+    },
+    "systemOutcome": {
+      "keep": "Mantener",
+      "delete": "Borrar"
+    },
+    "diff": {
+      "money": "Importe distinto",
+      "method": "Método distinto",
+      "tip": "Propina no registrada",
+      "people": "Más reservas que personas",
+      "therapist": "Otra terapeuta"
+    },
+    "reason": {
+      "card_check": "La tarjeta de la hoja no cuadra",
+      "cash_check": "El efectivo de la hoja no cuadra",
+      "hours_check": "Las horas no cuadran",
+      "missing": "Faltan reservas",
+      "system_only": "Reservas que no están en la hoja",
+      "differences": "Diferencias",
+      "unknown_payment": "Pagos sin método"
+    }
   }
 }

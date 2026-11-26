@@ -1336,14 +1336,18 @@
       "client_surname_in_name": "Surname in the name",
       "client_inactive": "Clients with no activity",
       "voucher_card": "Vouchers: cards",
-      "voucher_online_order": "Vouchers: online"
+      "voucher_online_order": "Vouchers: online",
+      "agenda_question": "Agenda: questions",
+      "agenda_day": "Agenda: days"
     },
     "kindIntro": {
       "client_missing_accent": "Names and surnames written without the accent or ñ they usually have (“Dario” → “Darío”, “Munoz” → “Muñoz”). It's only a suggestion: some people write their name without the accent, and many foreign clients are right as they are. Clients with a Spanish phone come first.",
       "client_surname_in_name": "Clients whose name and surname are both in the name field, with the surname field empty. The proposal splits off the surname: correct it if needed before applying, and use the swap button if the surname comes first. Compound first names (José María, Mari Carmen), names of several people (“Mamá y Ana”) and voucher names (“Tus amigas del cole”) are left out.",
       "client_inactive": "Active clients with no bookings, vouchers or voucher uses. “Retire client” deletes them the same way as the Clients page, with the reason in their notes, and is refused if they got a booking or voucher in the meantime. If it's someone who hasn't come yet, keep them.",
       "voucher_card": "Each scanned gift card, next to the vouchers in the system. When the match is clear (a code written on the card, or the same day and names) it comes ticked: confirm or correct it. If the card is a printed online order, mark that; if it isn't in the system, mark that too, and it will be added later. Nothing in the data changes here: the decisions become a SQL file afterwards.",
-      "voucher_online_order": "Each online voucher order, next to the system vouchers that carry its number. Those that match (same vouchers, same amount) are accepted by themselves. What's left is missing from the system, has only deleted vouchers, or doesn't match. Nothing in the data changes here: the decisions become a SQL file afterwards."
+      "voucher_online_order": "Each online voucher order, next to the system vouchers that carry its number. Those that match (same vouchers, same amount) are accepted by themselves. What's left is missing from the system, has only deleted vouchers, or doesn't match. Nothing in the data changes here: the decisions become a SQL file afterwards.",
+      "agenda_question": "The questions that came up while transcribing the paper agendas. Your answers are used to correct the transcriptions before the days are reviewed, so it's best to answer them first. Where the sheet or the system already points to an answer, it is shown as a suggestion.",
+      "agenda_day": "Each paper agenda sheet next to that day's bookings in the system, row by row. Days where the sheet adds up and matches the system are accepted by themselves (you can reopen them). Only the decision is recorded here: the changes are applied later with SQL."
     },
     "tabLabel": "{label} ({count})",
     "viewOpen": "To do ({count})",
@@ -1483,6 +1487,76 @@
     "orderForm": "Form",
     "orderFormValue": "To {para} · From {de}",
     "orderInSystem": "In the system: {live} active vouchers, {paid} paid (order: {vouchers} vouchers, {total})",
-    "orderNoneInSystem": "No voucher in the system carries this order number."
+    "orderNoneInSystem": "No voucher in the system carries this order number.",
+    "importHintAgenda": "It's in Documents/Relaxzy/Transcripciones Agenda/extraccion/revision. You can import it again: what's already decided doesn't change.",
+    "questionNumber": "Question {n}",
+    "suggestedAnswer": "Suggested answer",
+    "useSuggestion": "Use",
+    "yourAnswer": "Your answer",
+    "saveAnswer": "Save answer",
+    "secondPage": "Second page of this date",
+    "scanZoom": "Zoom in",
+    "scanFit": "Fit",
+    "scanOpen": "Open",
+    "scanUnavailable": "The scan {file} can't be shown. Check that AGENDA_SCANS_DIR points to the scans folder and that the app is running on this computer.",
+    "dayCardLine": "Card: sheet {paper} · rows {rows} {mark} · system {system}",
+    "dayCashLine": "Cash: sheet {paper} · rows {rows} {mark} · system {system}",
+    "hoursLine": "Hours (rows/summary)",
+    "staffLine": "Staff summary",
+    "rowsTitle": "Sheet rows",
+    "noRows": "This sheet has no bookings.",
+    "rowFlags": "Reading notes",
+    "sheetFlags": "Sheet notes",
+    "systemOnlyTitle": "In the system but not on the sheet",
+    "tipShort": "tip",
+    "therapistShort": "therapist",
+    "notPaid": "not paid",
+    "voucherSold": "Voucher sold",
+    "voucherRedeemed": "Voucher used",
+    "statusCrossed": "Crossed out",
+    "statusErased": "Erased",
+    "lowConfidence": "Doubtful reading",
+    "assignTherapist": "Therapist → {name}",
+    "dayOutcome": "{ok} right · {add} to add · {wrong} misread · {del} to delete",
+    "payment": {
+      "cash": "cash",
+      "card": "card",
+      "mixed": "mixed",
+      "online": "online",
+      "none": "not paid",
+      "unknown": "method?"
+    },
+    "rowKind": {
+      "matched": "Matches",
+      "missing": "Not in the system",
+      "sale": "Voucher sale with no booking in the system (reviewed in the voucher tabs)",
+      "skipped": "Crossed out or erased on the sheet"
+    },
+    "rowOutcome": {
+      "ok": "Right",
+      "add": "Add",
+      "wrong": "Misread",
+      "ignore": "Ignore"
+    },
+    "systemOutcome": {
+      "keep": "Keep",
+      "delete": "Delete"
+    },
+    "diff": {
+      "money": "Different amount",
+      "method": "Different method",
+      "tip": "Tip not recorded",
+      "people": "More bookings than people",
+      "therapist": "Different therapist"
+    },
+    "reason": {
+      "card_check": "Sheet's card total doesn't add up",
+      "cash_check": "Sheet's cash total doesn't add up",
+      "hours_check": "Hours don't add up",
+      "missing": "Bookings missing",
+      "system_only": "Bookings not on the sheet",
+      "differences": "Differences",
+      "unknown_payment": "Payments with no method"
+    }
   }
 }

@@ -69,6 +69,7 @@ NEXT_PUBLIC_SUPABASE_URL
 NEXT_PUBLIC_SUPABASE_ANON_KEY
 SUPABASE_URL
 SUPABASE_SERVICE_ROLE_KEY
+AGENDA_SCANS_DIR                # Optional, local only: folder of the scanned paper agendas shown on /review
 ```
 
 ## Database Changes

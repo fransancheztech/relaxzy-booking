@@ -17,6 +17,10 @@ function canonicalJson(value: unknown): string {
 
 const sameJson = (a: unknown, b: unknown) => canonicalJson(a) === canonicalJson(b);
 
+// The agenda days are ~630 items with large proposals: refreshing all of them takes longer than a
+// short transaction timeout allows over the remote database.
+const TX_TIMEOUT_MS = 180_000;
+
 export function toReviewItem(row: review_items): ReviewItem {
   return {
     id: row.id,
@@ -119,7 +123,7 @@ export async function runReviewCheck(kind: ReviewKind) {
 
       return { added: fresh.length, updated, removed: gone.length, autoDecided };
     },
-    { timeout: 30_000 },
+    { timeout: TX_TIMEOUT_MS },
   );
 }
 
@@ -163,7 +167,7 @@ export async function importReviewItems(kind: ReviewKind, raw: unknown) {
       }
       return { imported: parsed.candidates.length, added: fresh.length, updated };
     },
-    { timeout: 30_000 },
+    { timeout: TX_TIMEOUT_MS },
   );
 
   const run = await runReviewCheck(kind);

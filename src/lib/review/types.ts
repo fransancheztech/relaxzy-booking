@@ -7,6 +7,8 @@ export const REVIEW_KINDS = [
   "client_inactive",
   "voucher_card",
   "voucher_online_order",
+  "agenda_question",
+  "agenda_day",
 ] as const;
 export type ReviewKind = (typeof REVIEW_KINDS)[number];
 
@@ -15,11 +17,14 @@ export const isReviewKind = (v: unknown): v is ReviewKind =>
 
 /**
  * Kinds whose source data lives outside the system and is uploaded on the page, with the file to
- * upload (both in Documents/Relaxzy/Transcripciones Vouchers). Their client data never enters the repo.
+ * upload (vouchers: Documents/Relaxzy/Transcripciones Vouchers; agenda: Documents/Relaxzy/
+ * Transcripciones Agenda/extraccion/revision). Their client data never enters the repo.
  */
 export const IMPORT_FILES: Partial<Record<ReviewKind, string>> = {
   voucher_card: "tarjetas.json",
   voucher_online_order: "pedidos_online.json",
+  agenda_question: "preguntas.json",
+  agenda_day: "agenda_dias.json",
 };
 
 export type ReviewStatus = "open" | "decided" | "deferred";
@@ -171,6 +176,140 @@ export type OnlineOrderProposal = {
 /** ok: the system is right. missing: vouchers to add. fix: something to correct (see the note). test: not a real sale. */
 export type OnlineOrderOutcome = "ok" | "missing" | "fix" | "test";
 export type OnlineOrderDecision = { action: "apply"; outcome: OnlineOrderOutcome; auto?: boolean };
+
+// ── Agenda scans ─────────────────────────────────────────────────────────────
+
+/** One open question about the paper agendas (preguntas.json), for the owner to answer. */
+export type AgendaQuestionDetails = {
+  n: number;
+  section: string | null;
+  title: string;
+  /** The question as written, Markdown, with every update the transcription added. */
+  text: string;
+  suggestion: string | null;
+};
+
+export type AgendaQuestionDecision = { action: "apply"; answer: string; used_suggestion: boolean };
+
+/** One row of a transcribed sheet (agenda_dias.json). Money in euros. */
+export type AgendaSheetRow = {
+  i: number;
+  position: string;
+  time: string | null;
+  name: string | null;
+  phone: string | null;
+  service: string | null;
+  service_raw: string | null;
+  extras: string[];
+  people: number;
+  duration: number | null;
+  /** Minutes each therapist worked, in the order of `letters`, when they differ. */
+  durations: number[] | null;
+  price: number | null;
+  payment: "cash" | "card" | "mixed" | "online" | "none" | "unknown";
+  split: { cash: number; card: number } | null;
+  tip: { amount: number; method: string; letter: string | null } | null;
+  letters: string[];
+  /** Who each letter is (Fern, Yelly...), or null when it fits nobody. */
+  therapists: (string | null)[];
+  voucher: "redeemed" | "sold" | null;
+  voucher_raw: string | null;
+  status: "normal" | "crossed_out" | "erased";
+  confidence: string;
+  flags: string[];
+};
+
+type CheckTotal = { sum: number; total: number | null; ok: boolean | null };
+
+/** One transcribed sheet, with the checks recomputed from its rows. */
+export type AgendaDayDetails = {
+  key: string;
+  date: string;
+  /** The scan's path inside the scans folder, e.g. "2025_04/IMG_0007.jpg". */
+  scan: string;
+  model: string;
+  rows: AgendaSheetRow[];
+  summary: {
+    card_total: number | null;
+    cash_total: number | null;
+    cash_raw: string | null;
+    cash_paid_out: unknown[];
+    staff: { letter: string | null; person: string | null; hours: number | null; euros: number | null; extra: number | null; raw: string | null }[];
+    voucher_sales: { amount?: number | null; payment?: string; raw?: string }[];
+    tips: unknown[];
+    other_raw: string | null;
+    lost_requests: unknown[];
+  };
+  checks: {
+    card: CheckTotal | null;
+    cash: CheckTotal | null;
+    hours: { person: string; rows: number; summary: number; ok: boolean }[];
+    any_letters: boolean;
+    unlettered: number;
+  } | null;
+  flags: string[];
+};
+
+/** A booking of that day in the system, as shown next to the sheet. */
+export type AgendaSystemBooking = {
+  id: string;
+  /** Madrid HH:mm. */
+  time: string | null;
+  minutes: number | null;
+  client: string;
+  phone: string | null;
+  service: string | null;
+  price: number | null;
+  status: string;
+  therapist: string | null;
+  therapist_id: string | null;
+  group_id: string | null;
+  notes: string | null;
+  /** Charges minus refunds, by method. */
+  card: number;
+  cash: number;
+  tips: { amount: number; method: string; therapist: string | null }[];
+};
+
+/** What a difference between a sheet row and its bookings is about. */
+export type AgendaDiff = "money" | "method" | "tip" | "people" | "therapist";
+
+export type AgendaRowMatch = {
+  i: number;
+  /**
+   * matched: the row has its bookings. missing: a massage on paper with no booking. sale: a voucher
+   * sale on paper with no booking (it belongs to the voucher tabs). skipped: crossed out or erased.
+   */
+  kind: "matched" | "missing" | "sale" | "skipped";
+  booking_ids: string[];
+  diffs: AgendaDiff[];
+  /** Therapists the sheet gives to bookings that have none yet. */
+  assign: { booking_id: string; therapist_id: string; name: string }[];
+};
+
+/** Why a day needs a look. Days with none are accepted by themselves. */
+export type AgendaReason = "card_check" | "cash_check" | "hours_check" | "missing" | "system_only" | "differences" | "unknown_payment";
+
+export type AgendaDayProposal = {
+  system: AgendaSystemBooking[];
+  rows: AgendaRowMatch[];
+  /** Bookings with no row on paper. */
+  system_only: string[];
+  reasons: AgendaReason[];
+  totals: { sheet_card: number; sheet_cash: number; system_card: number; system_cash: number };
+};
+
+/** ok: the match is right (assign the therapist, fix what differs). add: create the booking. wrong: the reading is wrong, keep the system. ignore: nothing to do. */
+export type AgendaRowOutcome = "ok" | "add" | "wrong" | "ignore";
+/** keep: the booking is right. delete: it never happened (cancelled, duplicate). */
+export type AgendaSystemOutcome = "keep" | "delete";
+
+export type AgendaDayDecision = {
+  action: "apply";
+  rows: { i: number; outcome: AgendaRowOutcome }[];
+  system: { booking_id: string; outcome: AgendaSystemOutcome }[];
+  auto?: boolean;
+};
 
 export type ReviewItem = {
   id: string;

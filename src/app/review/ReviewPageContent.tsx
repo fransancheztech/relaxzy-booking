@@ -26,6 +26,10 @@ import { formatBusinessDateTime } from "@/utils/businessTime";
 import {
   IMPORT_FILES,
   REVIEW_KINDS,
+  type AgendaDayDecision,
+  type AgendaDayDetails,
+  type AgendaQuestionDecision,
+  type AgendaQuestionDetails,
   type ClientSnapshot,
   type OnlineOrderDecision,
   type OnlineOrderDetails,
@@ -42,6 +46,8 @@ import {
 import ReviewItemCard, { clientFullName, phoneRank, type DecidePayload } from "./ReviewItemCard";
 import VoucherCardReview from "./VoucherCardReview";
 import OnlineOrderReview from "./OnlineOrderReview";
+import AgendaQuestionReview from "./AgendaQuestionReview";
+import AgendaDayReview from "./AgendaDayReview";
 import { ymd } from "./VoucherParts";
 
 type View = "open" | "deferred";
@@ -72,6 +78,14 @@ function itemLabel(item: ReviewItem): string {
   if (item.kind === "voucher_online_order") {
     const o = item.details as OnlineOrderDetails;
     return `#${o.invoice} ${o.buyer}`;
+  }
+  if (item.kind === "agenda_question") {
+    const q = item.details as AgendaQuestionDetails;
+    return `${q.n}. ${q.title}`;
+  }
+  if (item.kind === "agenda_day") {
+    const d = item.details as AgendaDayDetails;
+    return d.key === d.date ? ymd(d.date) : `${ymd(d.date)} (${d.key.slice(11)})`;
   }
   return clientFullName(item.details as ClientSnapshot);
 }
@@ -280,6 +294,19 @@ const ReviewPageContent = () => {
       const d = item.decision as unknown as OnlineOrderDecision;
       return { text: itemLabel(item), outcome: t(`orderOutcome.${d.outcome}`) };
     }
+    if (item.kind === "agenda_question") {
+      const d = item.decision as unknown as AgendaQuestionDecision;
+      const answer = d.answer.length > 80 ? `${d.answer.slice(0, 80)}…` : d.answer;
+      return { text: itemLabel(item), outcome: answer };
+    }
+    if (item.kind === "agenda_day") {
+      const d = item.decision as unknown as AgendaDayDecision;
+      const count = (o: string) => d.rows.filter((r) => r.outcome === o).length;
+      return {
+        text: itemLabel(item),
+        outcome: t("dayOutcome", { ok: count("ok"), add: count("add"), wrong: count("wrong"), del: d.system.filter((s) => s.outcome === "delete").length }),
+      };
+    }
     const before = clientFullName(item.details as ClientSnapshot);
     const applied = item.decision?.action === "apply";
     if (item.kind === "client_inactive") {
@@ -290,7 +317,8 @@ const ReviewPageContent = () => {
   };
 
   return (
-    <Box sx={{ py: 3, px: 2, display: "flex", flexDirection: "column", gap: 2, maxWidth: 960 }}>
+    // The agenda days put the scan next to the rows, so that tab uses the full width.
+    <Box sx={{ py: 3, px: 2, display: "flex", flexDirection: "column", gap: 2, maxWidth: kind === "agenda_day" ? 1600 : 960 }}>
       <Box>
         <Typography variant="h6" fontWeight={700}>{t("title")}</Typography>
         <Typography variant="body2" color="text.secondary">{t("intro")}</Typography>
@@ -332,7 +360,9 @@ const ReviewPageContent = () => {
             onClick={() => fileInput.current?.click()}>
             {t("importButton", { file: IMPORT_FILES[kind] ?? "" })}
           </Button>
-          <Typography variant="caption" color="text.secondary">{t("importHint", { file: IMPORT_FILES[kind] ?? "" })}</Typography>
+          <Typography variant="caption" color="text.secondary">
+            {t(kind.startsWith("agenda_") ? "importHintAgenda" : "importHint", { file: IMPORT_FILES[kind] ?? "" })}
+          </Typography>
         </Box>
       )}
 
@@ -391,6 +421,8 @@ const ReviewPageContent = () => {
             };
             if (current.kind === "voucher_card") return <VoucherCardReview key={key} {...props} />;
             if (current.kind === "voucher_online_order") return <OnlineOrderReview key={key} {...props} />;
+            if (current.kind === "agenda_question") return <AgendaQuestionReview key={key} {...props} />;
+            if (current.kind === "agenda_day") return <AgendaDayReview key={key} {...props} />;
             return <ReviewItemCard key={key} {...props} />;
           })()}
         </Box>

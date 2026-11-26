@@ -1,4 +1,6 @@
 import type { ReviewKind } from "@/lib/review/types";
+import { agendaDay } from "./agendaDay";
+import { agendaQuestion } from "./agendaQuestion";
 import { clientInactive } from "./clientInactive";
 import { clientMissingAccent } from "./clientMissingAccent";
 import { clientSurnameInName } from "./clientSurnameInName";
@@ -12,4 +14,6 @@ export const REVIEW_CHECKS: Record<ReviewKind, ReviewCheck> = {
   client_inactive: clientInactive,
   voucher_card: voucherCard,
   voucher_online_order: voucherOnlineOrder,
+  agenda_question: agendaQuestion,
+  agenda_day: agendaDay,
 };

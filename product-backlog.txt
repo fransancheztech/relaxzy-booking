@@ -19,6 +19,7 @@ STILL DELIBERATING
 
 
 DONE
+- Si se abre New Booking desde un día del calendario abrir con fecha de ese día
 - Completar reservas Mayo
 - 8 Implementar los masajes múltiples, de forma que se sepa que están vinculados, que no sea necesario introducir información personal de más de un cliente, que permita saber qué terapeuta hace cada masaje y qué cada uno pueda tener su duración, masaje y precio
 - 8 Permitir usar bonos para pagos de reservas o implementar pagina/tablas de bonos a mantener manualmente
