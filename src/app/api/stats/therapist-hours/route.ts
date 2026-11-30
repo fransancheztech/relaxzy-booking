@@ -65,7 +65,9 @@ export async function GET(req: NextRequest) {
         therapist_id: r.therapist_id,
         full_name: r.full_name,
         booking_count: Number(r.booking_count),
-        total_hours: Math.round(Number(r.total_hours) * 10) / 10,
+        // Unrounded: the page shows hours and minutes (formatHours rounds to the minute). Rounding
+        // to 0.1 h here moved totals by up to 3 minutes (127.75 h showed as 127h 48min).
+        total_hours: Number(r.total_hours),
       })),
     });
   } catch (err) {

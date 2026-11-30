@@ -27,7 +27,9 @@ const AgendaQuestionReview = ({ item, busy, onDecide }: Props) => {
         {item.status === "deferred" && <Chip size="small" color="warning" label={t("deferredChip")} />}
       </Box>
 
-      <Box sx={{ typography: "body2", "& p": { my: 0.75 }, "& em": { color: "text.secondary" } }}>
+      {/* The italic "Update (…)" paragraphs are later findings, as important as the question itself:
+          only a line on the left sets them apart, never a fainter colour. */}
+      <Box sx={{ typography: "body2", "& p": { my: 0.75 }, "& p:has(> em:first-child)": { pl: 1.5, borderLeft: 3, borderColor: "info.light" } }}>
         <ReactMarkdown>{q.text}</ReactMarkdown>
       </Box>
 
