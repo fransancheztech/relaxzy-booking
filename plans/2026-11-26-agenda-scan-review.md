@@ -53,7 +53,12 @@ Decision stored per day: the row-by-row outcome. Nothing is written to bookings 
 ## SQL (after the review)
 
 Generated from the decided items, in this order, each its own file:
-1. therapist assignment for matched bookings (only within each therapist's work dates);
+1. therapist assignment for matched bookings (only within the days each therapist actually worked,
+   which include trial and out-of-contract days, not only contract days);
+   - **One therapist, a couple in turn** (a "30x2" row with one letter, e.g. Albaro 05/10/2025):
+     the system usually has two bookings with the same start time. Giving both to her would make
+     her work two massages at once (the DB has no such overlap today, 30/11/2026). Move the
+     second booking to start when the first ends, and list every such case for the user first;
 2. missing bookings (with client, service, price, payment);
 3. payment fixes (method, amount, tip);
 4. voucher links (sale and redemption, with the voucher tabs' decisions).
