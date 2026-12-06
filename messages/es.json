@@ -533,7 +533,34 @@
     "dowSat": "Sáb",
     "dowSun": "Dom",
     "showInactive": "Mostrar inactivos",
-    "showInactiveArchivedHint": "La lista de archivados muestra siempre todos los terapeutas archivados, activos o no."
+    "showInactiveArchivedHint": "La lista de archivados muestra siempre todos los terapeutas archivados, activos o no.",
+    "periods": "Periodos de trabajo",
+    "periodsHelp": "solo administración · informativo: nunca bloquea ni avisa en las reservas",
+    "periodKind": {
+      "contract": "Contrato",
+      "off_contract": "Fuera de contrato"
+    },
+    "periodKindLabel": "Tipo",
+    "periodStart": "Desde",
+    "periodEnd": "Hasta",
+    "periodEndHelp": "Sin fecha de fin = sigue abierto. Un solo día: la misma fecha en las dos.",
+    "periodOpen": "desde el {start} (abierto)",
+    "periodRange": "{start} – {end}",
+    "periodDays": "{count, plural, one {# día} other {# días}}",
+    "periodAdd": "Añadir periodo",
+    "periodNoneYet": "Sin periodos registrados.",
+    "periodSaved": "Periodo guardado",
+    "periodDeleted": "Periodo eliminado",
+    "periodSaveFailed": "No se pudo guardar el periodo",
+    "periodDeleteConfirm": "¿Eliminar este periodo?",
+    "periodError": {
+      "PERIOD_INVALID_KIND": "Elige el tipo de periodo.",
+      "PERIOD_INVALID_START": "Falta la fecha de inicio, o no es válida.",
+      "PERIOD_INVALID_END": "La fecha de fin no es válida.",
+      "PERIOD_END_BEFORE_START": "La fecha de fin no puede ser anterior a la de inicio.",
+      "PERIOD_NOT_FOUND": "Ese periodo ya no existe.",
+      "ADMIN_ONLY": "Solo un administrador puede ver y cambiar los periodos de trabajo."
+    }
   },
   "Vouchers": {
     "code": "Código",

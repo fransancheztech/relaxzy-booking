@@ -533,7 +533,34 @@
     "dowSat": "ส.",
     "dowSun": "อา.",
     "showInactive": "แสดงที่ไม่ใช้งาน",
-    "showInactiveArchivedHint": "รายการที่เก็บถาวรจะแสดงนักบำบัดที่เก็บถาวรทั้งหมดเสมอ ไม่ว่าจะใช้งานอยู่หรือไม่"
+    "showInactiveArchivedHint": "รายการที่เก็บถาวรจะแสดงนักบำบัดที่เก็บถาวรทั้งหมดเสมอ ไม่ว่าจะใช้งานอยู่หรือไม่",
+    "periods": "ช่วงเวลาทำงาน",
+    "periodsHelp": "เฉพาะผู้ดูแลระบบ · เพื่อข้อมูลเท่านั้น: ไม่บล็อกหรือเตือนในการจอง",
+    "periodKind": {
+      "contract": "สัญญาจ้าง",
+      "off_contract": "นอกสัญญา"
+    },
+    "periodKindLabel": "ประเภท",
+    "periodStart": "ตั้งแต่",
+    "periodEnd": "ถึง",
+    "periodEndHelp": "ไม่มีวันสิ้นสุด = ยังเปิดอยู่ หนึ่งวัน: ใส่วันที่เดียวกันทั้งสองช่อง",
+    "periodOpen": "ตั้งแต่ {start} (ยังเปิดอยู่)",
+    "periodRange": "{start} – {end}",
+    "periodDays": "{count, plural, other {# วัน}}",
+    "periodAdd": "เพิ่มช่วงเวลา",
+    "periodNoneYet": "ยังไม่มีการบันทึกช่วงเวลา",
+    "periodSaved": "บันทึกช่วงเวลาแล้ว",
+    "periodDeleted": "ลบช่วงเวลาแล้ว",
+    "periodSaveFailed": "ไม่สามารถบันทึกช่วงเวลาได้",
+    "periodDeleteConfirm": "ลบช่วงเวลานี้หรือไม่?",
+    "periodError": {
+      "PERIOD_INVALID_KIND": "เลือกประเภทของช่วงเวลา",
+      "PERIOD_INVALID_START": "ไม่มีวันเริ่มต้น หรือวันที่ไม่ถูกต้อง",
+      "PERIOD_INVALID_END": "วันสิ้นสุดไม่ถูกต้อง",
+      "PERIOD_END_BEFORE_START": "วันสิ้นสุดต้องไม่อยู่ก่อนวันเริ่มต้น",
+      "PERIOD_NOT_FOUND": "ไม่พบช่วงเวลานี้แล้ว",
+      "ADMIN_ONLY": "เฉพาะผู้ดูแลระบบเท่านั้นที่ดูและแก้ไขช่วงเวลาทำงานได้"
+    }
   },
   "Vouchers": {
     "code": "รหัส",

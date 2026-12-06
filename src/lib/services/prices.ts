@@ -1,5 +1,6 @@
 import type { Prisma } from "generated/prisma";
 import { businessTodayIso } from "@/utils/businessTime";
+import { dbToIsoDay, isIsoDay, isoDayToDb } from "@/utils/dbDate";
 
 // What each treatment and duration costs, over time: the services_prices table
 // (prisma/manual-migrations/2026-12-06-service-price-history.sql). One row per price change: a price
@@ -45,14 +46,12 @@ export class PriceChangeError extends Error {
 export const priceKey = (serviceNameId: string, serviceDurationId: string) =>
   `${serviceNameId}|${serviceDurationId}`;
 
-// valid_from is a DATE column: Prisma hands it over as midnight UTC of that day.
-const toDbDate = (day: string) => new Date(`${day}T00:00:00.000Z`);
-const fromDbDate = (d: Date) => d.toISOString().slice(0, 10);
+// valid_from is a DATE column (see src/utils/dbDate.ts).
+const toDbDate = isoDayToDb;
+const fromDbDate = dbToIsoDay;
 const dayBefore = (day: string) => fromDbDate(new Date(toDbDate(day).getTime() - 86_400_000));
 
-/** A real calendar day written as YYYY-MM-DD. */
-export const isIsoDay = (v: unknown): v is string =>
-  typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(toDbDate(v).getTime()) && fromDbDate(toDbDate(v)) === v;
+export { isIsoDay };
 
 /** The price of every treatment and duration on a business day, by priceKey. Missing = unknown that day. */
 export async function pricesOn(db: Db, day: string, serviceNameIds?: string[]): Promise<Map<string, PriceOnDay>> {

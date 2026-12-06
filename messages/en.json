@@ -533,7 +533,34 @@
     "dowSat": "Sat",
     "dowSun": "Sun",
     "showInactive": "Show inactive",
-    "showInactiveArchivedHint": "The archived list always shows every archived therapist, active or not."
+    "showInactiveArchivedHint": "The archived list always shows every archived therapist, active or not.",
+    "periods": "Work periods",
+    "periodsHelp": "admin only · information only: never blocks or warns in bookings",
+    "periodKind": {
+      "contract": "Contract",
+      "off_contract": "Off contract"
+    },
+    "periodKindLabel": "Kind",
+    "periodStart": "From",
+    "periodEnd": "To",
+    "periodEndHelp": "No end date = still open. A single day: the same date in both.",
+    "periodOpen": "from {start} (open)",
+    "periodRange": "{start} – {end}",
+    "periodDays": "{count, plural, one {# day} other {# days}}",
+    "periodAdd": "Add period",
+    "periodNoneYet": "No periods recorded.",
+    "periodSaved": "Period saved",
+    "periodDeleted": "Period deleted",
+    "periodSaveFailed": "Couldn't save the period",
+    "periodDeleteConfirm": "Delete this period?",
+    "periodError": {
+      "PERIOD_INVALID_KIND": "Choose the kind of period.",
+      "PERIOD_INVALID_START": "The start date is missing or not valid.",
+      "PERIOD_INVALID_END": "The end date isn't valid.",
+      "PERIOD_END_BEFORE_START": "The end date can't be before the start date.",
+      "PERIOD_NOT_FOUND": "That period no longer exists.",
+      "ADMIN_ONLY": "Only an admin can see and change work periods."
+    }
   },
   "Vouchers": {
     "code": "Code",

@@ -29,6 +29,7 @@ import { useTranslations } from "next-intl";
 import { useRole } from "@/hooks/useRole";
 import { useSubmitGuard } from "@/hooks/useSubmitGuard";
 import { therapistDisplayName } from "@/utils/therapistName";
+import TherapistPeriodsSection from "./TherapistPeriodsSection";
 
 type Props = {
   open: boolean;
@@ -330,6 +331,13 @@ export default function UpdateTherapistDialogForm({
                     )}
                   />
                 </Grid>
+
+                {/* Work periods: admin information only (user, 2026-12-06). */}
+                {isAdmin && therapistId && (
+                  <Grid size={12}>
+                    <TherapistPeriodsSection therapistId={therapistId} />
+                  </Grid>
+                )}
               </Grid>
             </DialogContent>
 
