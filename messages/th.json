@@ -238,8 +238,7 @@
     "conflictLinkEffect": "{contact} จะถูกบันทึกในข้อมูลลูกค้ารายนี้",
     "conflictLinkEffectNoContact": "จะใช้ลูกค้ารายนี้",
     "conflictCreateNew": "{count, plural, =1 {ไม่ใช่ เป็นคนละคน} other {ไม่ใช่ทั้งหมด}}",
-    "conflictCreateNewEffect": "จะสร้างลูกค้าใหม่: {name}",
-    "cancelledWithTherapist": "การจองที่ยกเลิกแล้วไม่สามารถมีนักบำบัดได้ ตั้ง «{therapist}» เป็น «{none}» ก่อน แล้วจึงยกเลิกการจอง"
+    "conflictCreateNewEffect": "จะสร้างลูกค้าใหม่: {name}"
   },
   "ManagePayments": {
     "title": "จัดการการชำระเงิน",
@@ -1559,5 +1558,10 @@
       "differences": "มีความแตกต่าง",
       "unknown_payment": "การชำระที่ไม่ทราบวิธี"
     }
+  },
+  "BusinessRules": {
+    "therapistOverlap": "{therapist} มีการจองอยู่แล้วตั้งแต่ {start} ถึง {end}{client, select, none {} other { ({client})}} เปลี่ยนเวลาหรือนักบำบัด",
+    "therapistOverlapSameSave": "{therapist} ถูกเลือกให้ลูกค้าสองคนในการจองนี้ในเวลาเดียวกัน เลือกนักบำบัดคนอื่นให้หนึ่งในนั้น",
+    "cancelledWithTherapist": "การจองที่ยกเลิกแล้วไม่สามารถมีนักบำบัดได้ ตั้ง «{therapist}» เป็น «{none}» ก่อน แล้วจึงยกเลิกการจอง"
   }
 }

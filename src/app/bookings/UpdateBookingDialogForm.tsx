@@ -28,6 +28,7 @@ import { DateTime } from "luxon";
 import PayBookingDialog from "./PayBookingDialogForm";
 import ManagePaymentsDialog from "@/components/ManagePaymentsDialog";
 import { useTranslations } from "next-intl";
+import { useBusinessRuleText } from "@/hooks/useBusinessRuleText";
 import { toast } from "react-toastify";
 import { formatMoney } from "@/utils/formatMoney";
 import { useRole } from "@/hooks/useRole";
@@ -64,6 +65,8 @@ export const defaultValuesUpdateBookingForm: Partial<BookingUpdateSchemaType> =
 const UpdateBookingDialogForm = ({ open, onClose, bookingId, readOnly = false }: Props) => {
   const t = useTranslations("BookingForm");
   const tCommon = useTranslations("Common");
+  // Messages for saves the business rules refuse (src/lib/businessRules).
+  const ruleText = useBusinessRuleText();
   const { isTherapist } = useRole();
   // View-only when the role is therapist OR the caller forced read-only.
   const viewOnly = isTherapist || readOnly;
@@ -215,10 +218,7 @@ const UpdateBookingDialogForm = ({ open, onClose, bookingId, readOnly = false }:
     const result = await handleSubmitUpdateBooking(
       { ...normalizedData, id: bookingId },
       clientResolution,
-      // Names the field and the option exactly as the form shows them, in the user's language.
-      (code) => code === "CANCELLED_WITH_THERAPIST"
-        ? t("cancelledWithTherapist", { therapist: tCommon("therapist"), none: tCommon("none") })
-        : null,
+      ruleText,
     );
 
     if (result.status === "ok") {

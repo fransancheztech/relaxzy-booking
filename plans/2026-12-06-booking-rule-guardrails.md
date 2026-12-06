@@ -238,6 +238,12 @@ src/lib/businessRules/
 
 1. **Module skeleton + the overlap block:** `config.ts`, the calculations, the registry, the overlap
    rule on the server and in the form. Small, and nothing prevents overlaps today.
+   *Built 2026-12-06:* `src/lib/businessRules/` (config, types, calc, rules, registry, evaluate,
+   server), checked inside the save transaction of `api/bookings/new` (primary and companions) and
+   `api/bookings/[id]` (PUT), with a per-therapist advisory lock. Soft-deleted and cancelled bookings
+   never count, nor does the booking being edited (user, 2026-12-06). The existing "cancelled booking
+   with a therapist" block moved into the module as a rule. The forms show the server's answer through
+   `src/hooks/useBusinessRuleText.ts`; checking before saving arrives with step 2's check route.
 2. **Booking warnings 2.1–2.6:** the check route, the confirm dialog (showing the note each warning
    will add), the notes written on save, the dropdown hints. Move Stats onto the module.
 3. **Voucher fields (section 4) and price history (section 4b):** the migrations, then stop for

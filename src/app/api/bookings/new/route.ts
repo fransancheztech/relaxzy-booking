@@ -12,6 +12,8 @@ import { CLIENT_CONTACT_TAKEN, CLIENT_NAME_CONFLICT } from "@/types/clientConfli
 import { ContactTakenError, contactTakenBody } from "@/lib/clients/contactCollision";
 import type { ClientConflict, ClientResolution } from "@/types/clientConflict";
 import { getCurrentUserId } from "@/lib/auth/getCurrentUserId";
+import { checkBookingRules } from "@/lib/businessRules/server";
+import { BusinessRuleBlockedError } from "@/lib/businessRules/evaluate";
 
 type CompanionInput = {
   service_name?: string;
@@ -185,6 +187,29 @@ export async function POST(request: Request) {
       // Attribute the history rows the triggers write in this transaction (bookings and clients).
       await tx.$queryRaw`SELECT set_config('app.user_id', ${performed_by}, true)`;
 
+      // Business rules (src/lib/businessRules) before anything is written: a blocked save leaves
+      // nothing behind, and there's no point resolving client names for a booking that can't be saved.
+      await checkBookingRules(tx, "createBooking", [
+        {
+          key: "primary",
+          id: null,
+          therapistId: body.therapist_id?.trim() || null,
+          start,
+          end,
+          status: "confirmed",
+          clientName: [body.client_name, body.client_surname].filter((s) => s?.trim()).join(" ") || null,
+        },
+        ...companions.map((c, i) => ({
+          key: `companion-${i}`,
+          id: null,
+          therapistId: c.therapist_id?.trim() || null,
+          start,
+          end: new Date(start.getTime() + Number(c.duration) * 60 * 1000),
+          status: "confirmed",
+          clientName: [c.client_name, c.client_surname].filter((s) => s?.trim()).join(" ") || null,
+        })),
+      ]);
+
       // Phase 1 — detect conflicts (primary + companions with their own client)
       const conflicts: ClientConflict[] = [];
       const primaryConflict = await detectClientConflict(tx, "primary", body, resolutions["primary"]);
@@ -269,6 +294,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ booking, companionBookings });
   } catch (err) {
+    if (err instanceof BusinessRuleBlockedError) {
+      return NextResponse.json(err.body, { status: err.httpStatus });
+    }
     if (err instanceof ContactTakenError) {
       return NextResponse.json(contactTakenBody(err), { status: 409 });
     }

@@ -13,6 +13,8 @@ import { ContactTakenError, contactTakenBody } from "@/lib/clients/contactCollis
 import type { ClientResolution } from "@/types/clientConflict";
 import { therapistDisplayName } from "@/utils/therapistName";
 import { getCurrentUserId } from "@/lib/auth/getCurrentUserId";
+import { checkBookingRules } from "@/lib/businessRules/server";
+import { BusinessRuleBlockedError } from "@/lib/businessRules/evaluate";
 
 type Body = {
   client_name?: string;
@@ -234,7 +236,10 @@ export async function PUT(
       await tx.$queryRaw`SELECT set_config('app.user_id', ${performed_by ?? ""}, true)`;
       const currentBooking = await tx.bookings.findUnique({
         where: { id, deleted_at: null },
-        select: { status: true },
+        select: {
+          status: true, start_time: true, end_time: true, therapist_id: true,
+          clients: { select: { client_name: true, client_surname: true } },
+        },
       });
 
       /* -----------------------------
@@ -270,12 +275,24 @@ export async function PUT(
         });
       }
 
-      // Reject therapist assignment on cancelled bookings. A stable code, not a sentence: the
-      // form translates it into what to do (set the therapist to None, then cancel).
-      if ("therapist_id" in bookingData && bookingData.therapist_id !== null) {
-        const effectiveStatus = bookingData.status ?? currentBooking?.status;
-        if (effectiveStatus === "cancelled") {
-          throw Object.assign(new Error("CANCELLED_WITH_THERAPIST"), { httpStatus: 409 });
+      // Business rules (src/lib/businessRules) on the booking as it will be after this save:
+      // fields not sent keep their current value. Among them, a therapist can't have two bookings at
+      // once, and a cancelled booking can't keep a therapist. A missing booking is left to the
+      // update below, which answers 404.
+      if (currentBooking) {
+        const start = bookingData.start_time ? new Date(bookingData.start_time) : currentBooking.start_time;
+        const end = bookingData.end_time ? new Date(bookingData.end_time) : currentBooking.end_time;
+        if (start && end) {
+          await checkBookingRules(tx, "editBooking", [{
+            key: id,
+            id,
+            therapistId: "therapist_id" in bookingData ? bookingData.therapist_id : currentBooking.therapist_id,
+            start,
+            end,
+            status: bookingData.status ?? currentBooking.status,
+            clientName: [currentBooking.clients?.client_name, currentBooking.clients?.client_surname]
+              .filter(Boolean).join(" ") || null,
+          }]);
         }
       }
 
@@ -297,6 +314,9 @@ export async function PUT(
 
     return NextResponse.json(updated, { status: 200 });
   } catch (error: any) {
+    if (error instanceof BusinessRuleBlockedError) {
+      return NextResponse.json(error.body, { status: error.httpStatus });
+    }
     if (error instanceof ContactTakenError) {
       return NextResponse.json(contactTakenBody(error), { status: 409 });
     }

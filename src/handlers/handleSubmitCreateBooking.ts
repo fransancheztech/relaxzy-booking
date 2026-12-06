@@ -52,6 +52,8 @@ const handleSubmitCreateBooking = async (
   data: BookingSchemaType,
   clientResolutions?: Record<string, ClientResolution>,
   onPaymentError?: PaymentErrorReporter,
+  /** Turns a known error answer from the route into the receptionist's language (null if unknown). */
+  errorText?: (body: unknown) => string | null,
 ): Promise<BookingSubmitResult> => {
   try {
     // Strip payment fields before sending to booking creation API
@@ -89,7 +91,7 @@ const handleSubmitCreateBooking = async (
           name: result?.conflict?.name ?? null,
         };
       }
-      toast.error(result?.error || `Error creating booking`);
+      toast.error(errorText?.(result) || result?.error || `Error creating booking`);
       return { status: "error" };
     }
 

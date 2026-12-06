@@ -21,6 +21,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import { roundToNearestMinutes } from "date-fns";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useBusinessRuleText } from "@/hooks/useBusinessRuleText";
 import { toast } from "react-toastify";
 import { useSubmitGuard } from "@/hooks/useSubmitGuard";
 import type { ClientConflict, ClientResolution } from "@/types/clientConflict";
@@ -40,6 +41,8 @@ type Props = {
 const NewBookingDialogForm = ({ open, onClose, defaultStart, defaultTherapistId }: Props) => {
   const t = useTranslations("BookingForm");
   const tCommon = useTranslations("Common");
+  // Messages for saves the business rules refuse (src/lib/businessRules).
+  const ruleText = useBusinessRuleText();
   const tPayErr = useTranslations("BookingPayment.errors");
 
   // The booking is already created by the time a payment fails, so this surfaces the
@@ -88,6 +91,7 @@ const NewBookingDialogForm = ({ open, onClose, defaultStart, defaultTherapistId 
       normalizedData,
       clientResolutions,
       reportPaymentError,
+      ruleText,
     );
 
     if (result.status === "ok") {

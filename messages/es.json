@@ -238,8 +238,7 @@
     "conflictLinkEffect": "Se guardará {contact} en este cliente.",
     "conflictLinkEffectNoContact": "Se usará este cliente.",
     "conflictCreateNew": "{count, plural, one {No, es otra persona} other {No, ninguno de ellos}}",
-    "conflictCreateNewEffect": "Se creará un cliente nuevo: {name}.",
-    "cancelledWithTherapist": "Una reserva cancelada no puede tener terapeuta asignada. Pon «{therapist}» en «{none}» y después cancela la reserva."
+    "conflictCreateNewEffect": "Se creará un cliente nuevo: {name}."
   },
   "ManagePayments": {
     "title": "Gestionar pagos",
@@ -1559,5 +1558,10 @@
       "differences": "Diferencias",
       "unknown_payment": "Pagos sin método"
     }
+  },
+  "BusinessRules": {
+    "therapistOverlap": "{therapist} ya tiene una reserva de {start} a {end}{client, select, none {} other { ({client})}}. Cambia la hora o la terapeuta.",
+    "therapistOverlapSameSave": "{therapist} está elegida para dos personas de esta reserva a la misma hora. Elige otra terapeuta para una de ellas.",
+    "cancelledWithTherapist": "Una reserva cancelada no puede tener terapeuta asignada. Pon «{therapist}» en «{none}» y después cancela la reserva."
   }
 }
