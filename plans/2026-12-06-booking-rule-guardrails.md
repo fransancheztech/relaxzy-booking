@@ -304,4 +304,4 @@ src/lib/businessRules/
    too cheap (new vouchers) or left on the voucher (old ones). Shared terms in
    `src/lib/vouchers/terms.ts`. Deep Tissue is no longer offered as a voucher's treatment (user,
    2026-12-06); rule 3.7 stays as a safety net for anything not coming from the form.
-5. Later, optional: the suggested-therapist ranking.
+5. ~~Later, optional: the suggested-therapist ranking.~~ *Not wanted (user, 2026-12-06): not to be built.*
