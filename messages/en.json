@@ -488,8 +488,10 @@
       "PRICE_DATE_BEFORE_CURRENT": "The current price applies from {current}: a new change starts that day or later. To correct earlier dates, use the price history.",
       "PRICE_DATE_OUT_OF_ORDER": "{after, select, none {The date must be before {before}, the day of the next change.} other {{before, select, none {The date must be after {after}, the day of the previous change.} other {The date must be between {after} and {before}, the days of the changes before and after it.}}}}",
       "PRICE_INVALID": "The price must be greater than 0.",
-      "PRICE_NOT_FOUND": "That price no longer exists. Close and reopen the service."
-    }
+      "PRICE_NOT_FOUND": "That price no longer exists. Close and reopen the service.",
+      "PRICE_HISTORY_ADMIN_ONLY": "Only an admin can correct the price history."
+    },
+    "priceHistoryReadOnly": "Each price applies from its date until the day before the next one. Only an admin can correct it."
   },
   "Therapists": {
     "newTherapist": "New Therapist",

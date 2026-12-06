@@ -71,8 +71,6 @@ export async function POST(req: NextRequest) {
           data: {
             service_name_id: service.id,
             service_duration_id: duration.id,
-            // TEMPORARY: still required until 2026-12-06-services-details-price-optional.sql is run.
-            price: item.price,
           },
         });
 

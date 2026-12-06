@@ -5,6 +5,7 @@ import {
   Accordion,
   AccordionDetails,
   AccordionSummary,
+  Box,
   IconButton,
   Table,
   TableBody,
@@ -40,17 +41,22 @@ export type PricePeriod = {
 type Editing = { id: string; price: string; validFrom: Date | null };
 
 /**
- * Every price a treatment has had, by duration (src/lib/services/prices.ts). A change recorded with
- * the wrong price or day can be corrected here; its day must stay between the changes around it.
+ * Every price a treatment has had, by duration (src/lib/services/prices.ts). An admin can correct a
+ * change recorded with the wrong price or day (its day must stay between the changes around it);
+ * everyone else sees it read-only. Each "to" is the day before the next change, worked out when the
+ * history is loaded, so correcting a change's day moves the previous price's end with it.
  */
 export default function ServicePriceHistory({
   serviceId,
   history,
   onChanged,
+  canEdit,
 }: {
   serviceId: string;
   history: PricePeriod[];
   onChanged: () => void;
+  /** Admins only (user, 2026-12-06). */
+  canEdit: boolean;
 }) {
   const t = useTranslations("Services");
   const tCommon = useTranslations("Common");
@@ -90,7 +96,7 @@ export default function ServicePriceHistory({
       </AccordionSummary>
       <AccordionDetails sx={{ pt: 0 }}>
         <Typography variant="caption" color="text.secondary" component="p" sx={{ mb: 1 }}>
-          {t("priceHistoryHelp")}
+          {canEdit ? t("priceHistoryHelp") : t("priceHistoryReadOnly")}
         </Typography>
         {history.length === 0 ? (
           <Typography variant="body2" color="text.secondary">{t("noPriceHistory")}</Typography>
@@ -102,38 +108,42 @@ export default function ServicePriceHistory({
                 <TableCell>{t("price")}</TableCell>
                 <TableCell>{t("priceFrom")}</TableCell>
                 <TableCell>{t("priceTo")}</TableCell>
-                <TableCell />
+                {canEdit && <TableCell />}
               </TableRow>
             </TableHead>
             <TableBody>
               {history.map((p) =>
                 editing?.id === p.id ? (
                   <TableRow key={p.id}>
-                    <TableCell>{p.minutes}</TableCell>
-                    <TableCell sx={{ minWidth: 90 }}>
-                      <TextField
-                        size="small"
-                        value={editing.price}
-                        onChange={(e) => setEditing({ ...editing, price: normalizeMoneyInput(e.target.value) })}
-                        slotProps={{ htmlInput: { inputMode: "decimal" } }}
-                      />
-                    </TableCell>
-                    <TableCell sx={{ minWidth: 150 }}>
-                      <BusinessDatePicker
-                        value={editing.validFrom}
-                        onChange={(d) => setEditing({ ...editing, validFrom: d })}
-                        disableFuture
-                        slotProps={{ textField: { size: "small" } }}
-                      />
-                    </TableCell>
-                    <TableCell>{p.validTo ? formatIsoDay(p.validTo) : t("priceCurrent")}</TableCell>
-                    <TableCell sx={{ whiteSpace: "nowrap" }}>
-                      <IconButton size="small" color="success" onClick={save} disabled={saving} aria-label={tCommon("save")}>
-                        <CheckIcon fontSize="small" />
-                      </IconButton>
-                      <IconButton size="small" onClick={() => setEditing(null)} disabled={saving} aria-label={tCommon("cancel")}>
-                        <CloseIcon fontSize="small" />
-                      </IconButton>
+                    <TableCell colSpan={5}>
+                      <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1 }}>
+                        <Typography variant="body2" sx={{ minWidth: 48 }}>{p.minutes} min</Typography>
+                        <TextField
+                          size="small"
+                          label={t("price")}
+                          value={editing.price}
+                          onChange={(e) => setEditing({ ...editing, price: normalizeMoneyInput(e.target.value) })}
+                          slotProps={{ htmlInput: { inputMode: "decimal" } }}
+                          sx={{ width: 100 }}
+                        />
+                        <Box sx={{ width: 170 }}>
+                          <BusinessDatePicker
+                            label={t("priceFrom")}
+                            value={editing.validFrom}
+                            onChange={(d) => setEditing({ ...editing, validFrom: d })}
+                            disableFuture
+                            slotProps={{ textField: { size: "small", fullWidth: true } }}
+                          />
+                        </Box>
+                        <Box sx={{ whiteSpace: "nowrap" }}>
+                          <IconButton size="small" color="success" onClick={save} disabled={saving} aria-label={tCommon("save")}>
+                            <CheckIcon fontSize="small" />
+                          </IconButton>
+                          <IconButton size="small" onClick={() => setEditing(null)} disabled={saving} aria-label={tCommon("cancel")}>
+                            <CloseIcon fontSize="small" />
+                          </IconButton>
+                        </Box>
+                      </Box>
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -142,19 +152,21 @@ export default function ServicePriceHistory({
                     <TableCell>{formatMoney(p.price)}</TableCell>
                     <TableCell>{formatIsoDay(p.validFrom)}</TableCell>
                     <TableCell>{p.validTo ? formatIsoDay(p.validTo) : t("priceCurrent")}</TableCell>
-                    <TableCell>
-                      <Tooltip title={t("correctPrice")}>
-                        <span>
-                          <IconButton
-                            size="small"
-                            disabled={!!editing}
-                            onClick={() => setEditing({ id: p.id, price: String(p.price), validFrom: isoDayToDate(p.validFrom) })}
-                          >
-                            <EditIcon fontSize="small" />
-                          </IconButton>
-                        </span>
-                      </Tooltip>
-                    </TableCell>
+                    {canEdit && (
+                      <TableCell>
+                        <Tooltip title={t("correctPrice")}>
+                          <span>
+                            <IconButton
+                              size="small"
+                              disabled={!!editing}
+                              onClick={() => setEditing({ id: p.id, price: String(p.price), validFrom: isoDayToDate(p.validFrom) })}
+                            >
+                              <EditIcon fontSize="small" />
+                            </IconButton>
+                          </span>
+                        </Tooltip>
+                      </TableCell>
+                    )}
                   </TableRow>
                 ),
               )}

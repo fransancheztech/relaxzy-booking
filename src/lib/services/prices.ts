@@ -7,6 +7,9 @@ import { businessTodayIso } from "@/utils/businessTime";
 // row the price is unknown. Today's price is just the price on today's date: this is the only place
 // prices live (user, 2026-12-06). Vouchers sold under an older price list keep their old prices, so
 // any check about a voucher asks for the price on its sale date, never for today's.
+//
+// Anyone who edits services changes prices (each change adds a row). Correcting the history is for
+// admins only; receptionists see it read-only (user, 2026-12-06): see the corrections route.
 
 type Db = Prisma.TransactionClient;
 
@@ -26,7 +29,13 @@ export type PricePeriod = {
 /** Why a price change can't be saved. `code` is translated by the Services forms. */
 export class PriceChangeError extends Error {
   constructor(
-    public code: "PRICE_DATE_INVALID" | "PRICE_DATE_FUTURE" | "PRICE_DATE_BEFORE_CURRENT" | "PRICE_DATE_OUT_OF_ORDER" | "PRICE_INVALID" | "PRICE_NOT_FOUND",
+    public code:
+      | "PRICE_DATE_INVALID"
+      | "PRICE_DATE_FUTURE"
+      | "PRICE_DATE_BEFORE_CURRENT"
+      | "PRICE_DATE_OUT_OF_ORDER"
+      | "PRICE_INVALID"
+      | "PRICE_NOT_FOUND",
     public params: Record<string, string | number | null> = {},
   ) {
     super(code);
@@ -122,14 +131,12 @@ export async function setPriceFrom(
     if (validFrom < latestDay) throw new PriceChangeError("PRICE_DATE_BEFORE_CURRENT", { current: latestDay });
     if (validFrom === latestDay) {
       await tx.services_prices.update({ where: { id: latest.id }, data: { price, updated_at: new Date() } });
-      await syncDetailPrice(tx, serviceNameId, serviceDurationId);
       return;
     }
   }
   await tx.services_prices.create({
     data: { service_name_id: serviceNameId, service_duration_id: serviceDurationId, price, valid_from: toDbDate(validFrom) },
   });
-  await syncDetailPrice(tx, serviceNameId, serviceDurationId);
 }
 
 /**
@@ -171,20 +178,5 @@ export async function correctPriceChange(
       ...(validFrom !== undefined ? { valid_from: toDbDate(validFrom) } : {}),
       updated_at: new Date(),
     },
-  });
-  await syncDetailPrice(tx, serviceNameId, row.service_duration_id);
-}
-
-/**
- * TEMPORARY, until services_details.price is dropped (see
- * prisma/manual-migrations/2026-12-06-services-details-price-optional.sql): keeps the old column equal
- * to today's price, for the app version still deployed that reads it. Nothing in this code reads it.
- */
-async function syncDetailPrice(tx: Db, serviceNameId: string, serviceDurationId: string) {
-  const today = (await pricesOn(tx, businessTodayIso(), [serviceNameId])).get(priceKey(serviceNameId, serviceDurationId));
-  if (!today) return;
-  await tx.services_details.updateMany({
-    where: { service_name_id: serviceNameId, service_duration_id: serviceDurationId },
-    data: { price: today.price },
   });
 }

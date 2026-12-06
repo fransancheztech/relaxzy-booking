@@ -488,8 +488,10 @@
       "PRICE_DATE_BEFORE_CURRENT": "El precio actual se aplica desde el {current}: un cambio nuevo empieza ese día o después. Para corregir fechas anteriores, usa el historial de precios.",
       "PRICE_DATE_OUT_OF_ORDER": "{after, select, none {La fecha debe ser anterior al {before}, el día del cambio siguiente.} other {{before, select, none {La fecha debe ser posterior al {after}, el día del cambio anterior.} other {La fecha debe quedar entre el {after} y el {before}, los días de los cambios de antes y de después.}}}}",
       "PRICE_INVALID": "El precio debe ser mayor que 0.",
-      "PRICE_NOT_FOUND": "Ese precio ya no existe. Cierra y vuelve a abrir el servicio."
-    }
+      "PRICE_NOT_FOUND": "Ese precio ya no existe. Cierra y vuelve a abrir el servicio.",
+      "PRICE_HISTORY_ADMIN_ONLY": "Solo un administrador puede corregir el historial de precios."
+    },
+    "priceHistoryReadOnly": "Cada precio vale desde su fecha hasta el día antes del siguiente. Solo un administrador puede corregirlo."
   },
   "Therapists": {
     "newTherapist": "Nuevo terapeuta",

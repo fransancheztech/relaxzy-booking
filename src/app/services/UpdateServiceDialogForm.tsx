@@ -39,6 +39,7 @@ import {
 import handleSubmitUpdateService from "@/handlers/handleSubmitupdateService";
 import { useSubmitGuard } from "@/hooks/useSubmitGuard";
 import { usePriceErrorText } from "@/hooks/usePriceErrorText";
+import { useRole } from "@/hooks/useRole";
 import { BusinessDatePicker } from "@/components/BusinessDatePickers";
 import { businessIsoDate, formatIsoDay } from "@/utils/businessTime";
 import ServicePriceHistory, { type PricePeriod } from "./ServicePriceHistory";
@@ -69,6 +70,8 @@ const UpdateServiceDialogForm = ({
   const [loading, setLoading] = useState(false);
   const { submitting, guard } = useSubmitGuard();
   const priceErrorText = usePriceErrorText();
+  // Only admins correct the price history; the rest of the form is for everyone (user, 2026-12-06).
+  const { isAdmin } = useRole();
   // The day changed or added prices apply from (today unless a late change is entered).
   const [pricesFrom, setPricesFrom] = useState<Date | null>(new Date());
   // The day each duration's current price applies from, by minutes, and the full price history.
@@ -342,6 +345,7 @@ const UpdateServiceDialogForm = ({
                   serviceId={serviceId}
                   history={priceHistory}
                   onChanged={() => setReloadKey((k) => k + 1)}
+                  canEdit={isAdmin}
                 />
               </Grid>
             </Grid>

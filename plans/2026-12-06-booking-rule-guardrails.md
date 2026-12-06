@@ -278,6 +278,11 @@ src/lib/businessRules/
    *Retiring `services_details.price`:* `2026-12-06-services-details-price-optional.sql` (NOT NULL
    dropped) → the code stops writing it (two lines marked TEMPORARY, and `syncDetailPrice`) → once
    deployed, a last file drops the column, the history trigger's copy of it and the unused
-   `bookings_with_details` view's column.
+   `bookings_with_details` view's column. *Done up to the last file:* the code no longer touches the
+   column; `2026-12-06-drop-services-details-price.sql` is written, to run after the deploy.
+   *Admins only (user, 2026-12-06):* correcting the price history (the pencil in "Historial de
+   precios", refused by its route with `PRICE_HISTORY_ADMIN_ONLY`). Everything else on the Services
+   page stays for receptionists too: new services, durations and price changes (each change adds a
+   row to the history).
 4. **Voucher warnings 3.1–3.8.**
 5. Later, optional: the suggested-therapist ranking.

@@ -105,8 +105,6 @@ export async function PATCH(
             data: {
               service_name_id: id,
               service_duration_id: durationRow.id,
-              // TEMPORARY: still required until 2026-12-06-services-details-price-optional.sql is run.
-              price: item.price,
             },
           });
         } else if (existingDetail.deleted_at) {
