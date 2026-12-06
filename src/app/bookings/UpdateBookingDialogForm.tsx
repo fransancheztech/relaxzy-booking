@@ -420,6 +420,8 @@ const UpdateBookingDialogForm = ({ open, onClose, bookingId, readOnly = false }:
         paidVoucher={paymentSummary.paidVoucher}
         onPaymentSuccess={onPaymentSuccess}
         appointmentDate={methods.watch("start_time")}
+        serviceName={methods.watch("service_name")}
+        durationMinutes={methods.watch("duration")}
       />
 
       <ManagePaymentsDialog

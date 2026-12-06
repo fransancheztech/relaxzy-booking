@@ -330,7 +330,12 @@
     "voucherUsableFrom": "Usable from {date}",
     "voucherTooEarly": "Sold on {sold}. Under the 7-day rule it can't be used until {from}, and this appointment is on {appointment}.",
     "voucherExpiredOn": "Expired: {date}",
-    "voucherUsedExpired": "Expired: valid until {expired}, and this appointment is on {appointment}."
+    "voucherUsedExpired": "Expired: valid until {expired}, and this appointment is on {appointment}.",
+    "voucherTariff": "At the voucher's prices ({date}), {service} {minutes} min costs {tariff}{discount, select, none {} other {; minus {discount} from the note, {price}}}.",
+    "voucherPaysDifference": "The client pays the {amount} difference.",
+    "voucherCoversWhole": "The voucher covers it exactly.",
+    "voucherTooCheap": "It's cheaper than the balance ({balance}): vouchers sold from 01/11/2026 aren't used on a cheaper massage.",
+    "voucherLeftOver": "{amount} stays on the voucher."
   },
   "BookingDelete": {
     "title": "Delete Booking?",
@@ -613,7 +618,8 @@
     "duration": "Duration",
     "notSpecified": "Not specified",
     "tariffPrice": "List price on {date}: {price} (before discounts)",
-    "purchasedForBoth": "Choose both the treatment and the duration, or neither."
+    "purchasedForBoth": "Choose both the treatment and the duration, or neither.",
+    "coversFrom": "Covers: massages of {price} or more{longEnough, select, yes {, of {minutes} min or longer} other {}} (price list of {date})"
   },
   "Stats": {
     "totalRevenue": "Total revenue",

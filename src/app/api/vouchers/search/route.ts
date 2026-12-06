@@ -14,6 +14,8 @@ type VoucherRow = {
   external_reference: string | null;
   service_name: string | null;
   duration_minutes: number | null;
+  /** A price list is known for the voucher's sale day (services_prices), so "what it covers" can be said. */
+  sale_prices_known: boolean;
   recipient_name: string | null;
   recipient_surname: string | null;
   recipient_phone: string | null;
@@ -54,6 +56,11 @@ export async function GET(request: Request) {
         v.external_reference,
         sn.name            AS service_name,
         v.duration_minutes,
+        EXISTS (
+          SELECT 1 FROM services_prices sp
+          WHERE sp.deleted_at IS NULL
+            AND sp.valid_from <= (v.created_at AT TIME ZONE 'Europe/Madrid')::date
+        )                  AS sale_prices_known,
         cr.client_name     AS recipient_name,
         cr.client_surname  AS recipient_surname,
         cr.client_phone    AS recipient_phone,

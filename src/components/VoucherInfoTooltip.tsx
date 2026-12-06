@@ -5,6 +5,8 @@ import { Box, Tooltip } from "@mui/material";
 import { useTranslations } from "next-intl";
 import { formatBusinessDate } from "@/utils/businessTime";
 import { formatPhone } from "@/utils/phone";
+import { formatMoney } from "@/utils/formatMoney";
+import { isNewSystemVoucher, voucherCoversFrom } from "@/lib/vouchers/terms";
 
 export type VoucherInfo = {
   buyer_name?: string | null;
@@ -23,6 +25,9 @@ export type VoucherInfo = {
   /** What the voucher was bought for (a record only: it is worth its balance). */
   service_name?: string | null;
   duration_minutes?: number | null;
+  balance?: string | null;
+  /** A price list is known for the sale day: needed to say what the voucher covers. */
+  sale_prices_known?: boolean;
 };
 
 function fullName(first?: string | null, last?: string | null): string {
@@ -64,8 +69,20 @@ export default function VoucherInfoTooltip({ info, children, placement = "left" 
     info.service_name && info.duration_minutes
       ? tv("purchasedForValue", { treatment: info.service_name, minutes: info.duration_minutes })
       : null;
+  // What it covers, by the guide: massages whose list price on the sale day is at least the balance
+  // plus the note's discount (and not shorter than the one it was bought for). Only for vouchers
+  // sold from 01/11/2026 (older ones may still be split) and when that day's prices are known.
+  const covers =
+    info.balance != null && info.sale_prices_known && isNewSystemVoucher(info.created_at)
+      ? tv("coversFrom", {
+          price: formatMoney(voucherCoversFrom(Number(info.balance), info.notes)),
+          longEnough: info.duration_minutes ? "yes" : "no",
+          minutes: info.duration_minutes ?? 0,
+          date: formatBusinessDate(info.created_at),
+        })
+      : null;
 
-  const hasInfo = !!(buyer || recipient || created || expires || source || externalRef || notes || purchasedFor);
+  const hasInfo = !!(buyer || recipient || created || expires || source || externalRef || notes || purchasedFor || covers);
   if (!hasInfo) return children;
 
   const content = (
@@ -75,6 +92,7 @@ export default function VoucherInfoTooltip({ info, children, placement = "left" 
       {created && <span>{tv("created")}: {created}</span>}
       {expires && <span>{tv("expires")}: {expires}</span>}
       {purchasedFor && <span>{tv("purchasedFor")}: {purchasedFor}</span>}
+      {covers && <span>{covers}</span>}
       {source && <span>{tv("source")}: {source}</span>}
       {externalRef && <span>{tv("externalReference")}: {externalRef}</span>}
       {notes && <span>{tv("notes")}: {notes}</span>}

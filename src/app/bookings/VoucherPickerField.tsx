@@ -7,7 +7,28 @@ import { paymentErrorText } from "@/lib/payments/paymentErrors";
 import VoucherInfoTooltip, { type VoucherInfo } from "@/components/VoucherInfoTooltip";
 import { isVoucherTooEarly, voucherFirstUsableDay } from "@/lib/vouchers/firstUsableDay";
 import { isVoucherExpired } from "@/lib/vouchers/expiry";
-import { formatBusinessDate } from "@/utils/businessTime";
+import { businessIsoDate, formatBusinessDate } from "@/utils/businessTime";
+import { isNewSystemVoucher, voucherUseOutcome } from "@/lib/vouchers/terms";
+
+type PriceList = { name: string; durations: { duration_minutes: number; price: number | null }[] }[];
+
+// The price list of each day asked for, kept while the page is open (it only changes when a price
+// is corrected, and the hint is informative).
+const priceLists = new Map<string, Promise<PriceList>>();
+const priceListOn = (day: string) => {
+  if (!priceLists.has(day)) {
+    priceLists.set(
+      day,
+      fetch(`/api/services?date=${day}`)
+        .then((r) => (r.ok ? r.json() : []))
+        .catch(() => {
+          priceLists.delete(day);
+          return [];
+        }),
+    );
+  }
+  return priceLists.get(day)!;
+};
 
 type VoucherOption = VoucherInfo & {
   id: string;
@@ -33,6 +54,12 @@ type Props<TFieldValues extends FieldValues> = {
    * once picked.
    */
   appointmentDate?: Date | null;
+  /**
+   * The booking's treatment and length: once a voucher is picked, a line says what that massage cost
+   * on the voucher's sale day (vouchers keep their old prices) and what is left to pay.
+   */
+  serviceName?: string | null;
+  durationMinutes?: number | string | null;
 };
 
 function VoucherPickerField<TFieldValues extends FieldValues>({
@@ -41,6 +68,8 @@ function VoucherPickerField<TFieldValues extends FieldValues>({
   remainingAmount,
   onSetVoucherPayment,
   appointmentDate,
+  serviceName,
+  durationMinutes,
 }: Props<TFieldValues>) {
   const t = useTranslations("BookingPayment");
   const tErr = useTranslations("BookingPayment.errors");
@@ -71,6 +100,24 @@ function VoucherPickerField<TFieldValues extends FieldValues>({
     fetchVouchers("");
   }, [fetchVouchers]);
 
+  // The list price of the booking's treatment and length on the picked voucher's sale day.
+  const minutes = Number(durationMinutes);
+  const saleDay = picked?.created_at ? businessIsoDate(picked.created_at) : null;
+  const tariffKey = saleDay && serviceName && minutes > 0 ? `${saleDay}|${serviceName}|${minutes}` : null;
+  const [saleTariff, setSaleTariff] = useState<{ key: string; price: number | null } | null>(null);
+  useEffect(() => {
+    if (!tariffKey || !saleDay) return;
+    let alive = true;
+    priceListOn(saleDay).then((list) => {
+      const price =
+        list.find((s) => s.name === serviceName)?.durations.find((d) => d.duration_minutes === minutes)?.price ?? null;
+      if (alive) setSaleTariff({ key: tariffKey, price });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [tariffKey, saleDay, serviceName, minutes]);
+
   return (
     <Controller
       name={voucherCodeName}
@@ -86,6 +133,12 @@ function VoucherPickerField<TFieldValues extends FieldValues>({
           selectedOption && appointmentDate && isVoucherExpired(selectedOption.expiration_date, appointmentDate)
             ? selectedOption
             : null;
+        // What this voucher pays for this massage, at the prices of its sale day (voucher guide, section 7).
+        const tariff =
+          picked && picked.code === field.value && picked.balance != null && saleTariff?.key === tariffKey
+            ? saleTariff?.price ?? null
+            : null;
+        const coverage = tariff !== null && picked ? voucherUseOutcome(Number(picked.balance), picked.notes, tariff) : null;
 
         return (
           <Box>
@@ -212,6 +265,25 @@ function VoucherPickerField<TFieldValues extends FieldValues>({
                 expired: formatBusinessDate(expired.expiration_date),
                 appointment: formatBusinessDate(appointmentDate),
               })}
+            </Alert>
+          )}
+          {coverage && picked && tariff !== null && (
+            <Alert severity="info" sx={{ mt: 1, py: 0, "& .MuiAlert-message": { fontSize: "0.78rem" } }}>
+              {t("voucherTariff", {
+                date: formatBusinessDate(picked.created_at),
+                service: serviceName ?? "",
+                minutes,
+                tariff: formatMoney(tariff),
+                discount: coverage.discount ? formatMoney(coverage.discount) : "none",
+                price: formatMoney(coverage.bookingPrice),
+              })}{" "}
+              {coverage.difference > 0
+                ? t("voucherPaysDifference", { amount: formatMoney(coverage.difference) })
+                : coverage.difference === 0
+                  ? t("voucherCoversWhole")
+                  : isNewSystemVoucher(picked.created_at)
+                    ? t("voucherTooCheap", { balance: formatMoney(Number(picked.balance)) })
+                    : t("voucherLeftOver", { amount: formatMoney(-coverage.difference) })}
             </Alert>
           )}
           </Box>

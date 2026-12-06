@@ -68,6 +68,9 @@ interface DialogFormProps {
   onPaymentSuccess: () => void;
   /** The booking's appointment: a voucher can't be used before 7 days after its sale nor after it expires (warned, not blocked). */
   appointmentDate?: Date | null;
+  /** The booking's treatment and length, for the voucher's coverage line. */
+  serviceName?: string | null;
+  durationMinutes?: number | string | null;
 }
 
 const PayBookingDialogForm = ({
@@ -80,6 +83,8 @@ const PayBookingDialogForm = ({
   paidVoucher = 0,
   onPaymentSuccess,
   appointmentDate,
+  serviceName,
+  durationMinutes,
 }: DialogFormProps) => {
   const t = useTranslations("BookingPayment");
   const tCommon = useTranslations("Common");
@@ -430,6 +435,8 @@ const PayBookingDialogForm = ({
                         remainingAmount={remaining}
                         onSetVoucherPayment={(val) => methods.setValue("voucherPayment", val)}
                         appointmentDate={appointmentDate}
+                        serviceName={serviceName}
+                        durationMinutes={durationMinutes}
                       />
                     </Grid>
                     <Grid size={6}>

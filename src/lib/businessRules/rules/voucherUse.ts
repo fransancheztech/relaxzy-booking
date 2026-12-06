@@ -1,9 +1,10 @@
-import { NOTES, VOUCHER_RULES, euros } from "../config";
+import { NOTES, euros } from "../config";
 import { businessDay } from "../calc/day";
 import type { Finding, Rule, RuleContext, VoucherUse } from "../types";
 import { formatBusinessDate } from "@/utils/businessTime";
 import { voucherFirstUsableDay } from "@/lib/vouchers/firstUsableDay";
 import { isVoucherExpired } from "@/lib/vouchers/expiry";
+import { isNewSystemVoucher, isExcludedService, noteDiscount } from "@/lib/vouchers/terms";
 
 // What the voucher guide says about using a voucher on a booking (GUÍA DE BONOS Y TARJETAS REGALO,
 // section 7). All of them warn; the receptionist decides and the booking gets a note.
@@ -11,12 +12,6 @@ import { isVoucherExpired } from "@/lib/vouchers/expiry";
 type Out = Omit<Finding, "level" | "code">;
 
 const usesOf = (ctx: RuleContext) => ctx.voucherUses ?? [];
-
-/** Sold from 01/11/2026: the 7-day, use-whole and non-combinable rules apply to it. */
-export const isNewSystemVoucher = (soldAt: Date) => businessDay(soldAt) >= VOUCHER_RULES.newSystemSince;
-
-export const isExcludedService = (name: string | null | undefined) =>
-  !!name && (VOUCHER_RULES.excludedServices as readonly string[]).includes(name);
 
 const minutesOf = (u: VoucherUse) => Math.round((u.booking.end.getTime() - u.booking.start.getTime()) / 60_000);
 
@@ -141,25 +136,6 @@ export const voucherDates: Rule = {
     return out;
   },
 };
-
-/**
- * The discount a voucher's note records, e.g. "Promo -7,50 € · canjeable desde 15/11/2026" or
- * "5 € descontados por pago en efectivo". Null when the note names none.
- */
-export function noteDiscount(notes: string | null | undefined): number | null {
-  if (!notes) return null;
-  const num = "(\\d+(?:[.,]\\d{1,2})?)";
-  const patterns = [
-    new RegExp(`-\\s*${num}\\s*€`),
-    new RegExp(`${num}\\s*€\\s*(?:de\\s+)?(?:descuento|descontad|dto)`, "i"),
-    new RegExp(`(?:descuento|dto\\.?)\\s*(?:de\\s+)?${num}\\s*€`, "i"),
-  ];
-  for (const re of patterns) {
-    const m = notes.match(re);
-    if (m) return Number(m[1].replace(",", "."));
-  }
-  return null;
-}
 
 /**
  * 3.8 Old prices are respected: a voucher sold before a price change pays for the treatment at the

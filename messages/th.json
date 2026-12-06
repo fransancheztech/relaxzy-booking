@@ -330,7 +330,12 @@
     "voucherUsableFrom": "ใช้ได้ตั้งแต่ {date}",
     "voucherTooEarly": "ขายเมื่อ {sold} ตามกฎ 7 วัน ยังใช้ไม่ได้จนถึง {from} และนัดนี้คือวันที่ {appointment}",
     "voucherExpiredOn": "หมดอายุ: {date}",
-    "voucherUsedExpired": "หมดอายุ: ใช้ได้ถึง {expired} และนัดนี้คือวันที่ {appointment}"
+    "voucherUsedExpired": "หมดอายุ: ใช้ได้ถึง {expired} และนัดนี้คือวันที่ {appointment}",
+    "voucherTariff": "ตามราคาของบัตร ({date}) {service} {minutes} นาที ราคา {tariff}{discount, select, none {} other {; หักส่วนลด {discount} ตามบันทึก เหลือ {price}}}",
+    "voucherPaysDifference": "ลูกค้าจ่ายส่วนต่าง {amount}",
+    "voucherCoversWhole": "บัตรครอบคลุมพอดี",
+    "voucherTooCheap": "ถูกกว่ายอดคงเหลือ ({balance}): บัตรที่ขายตั้งแต่ 01/11/2026 ใช้กับการนวดที่ถูกกว่าไม่ได้",
+    "voucherLeftOver": "เหลือ {amount} ในบัตร"
   },
   "BookingDelete": {
     "title": "ลบการจอง?",
@@ -613,7 +618,8 @@
     "duration": "ระยะเวลา",
     "notSpecified": "ไม่ระบุ",
     "tariffPrice": "ราคาตามรายการวันที่ {date}: {price} (ก่อนส่วนลด)",
-    "purchasedForBoth": "เลือกทั้งทรีตเมนต์และระยะเวลา หรือไม่เลือกทั้งสองอย่าง"
+    "purchasedForBoth": "เลือกทั้งทรีตเมนต์และระยะเวลา หรือไม่เลือกทั้งสองอย่าง",
+    "coversFrom": "ใช้ได้กับ: การนวดราคา {price} ขึ้นไป{longEnough, select, yes { ระยะเวลา {minutes} นาทีขึ้นไป} other {}} (ราคาวันที่ {date})"
   },
   "Stats": {
     "totalRevenue": "รายได้รวม",

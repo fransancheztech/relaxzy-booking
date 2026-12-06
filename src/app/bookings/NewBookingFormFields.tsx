@@ -61,6 +61,9 @@ interface InlinePaymentSectionProps {
   voucherAmountName: string;
   voucherCodeName: string;
   priceName: string;
+  /** The booking's treatment and length fields, for the voucher's coverage line. */
+  serviceFieldName: string;
+  durationFieldName: string;
 }
 
 const InlinePaymentSection = ({
@@ -69,14 +72,16 @@ const InlinePaymentSection = ({
   voucherAmountName,
   voucherCodeName,
   priceName,
+  serviceFieldName,
+  durationFieldName,
 }: InlinePaymentSectionProps) => {
   const tPayment = useTranslations("BookingPayment");
   const tForm = useTranslations("BookingForm");
   const { control, setValue } = useFormContext<BookingSchemaType>();
 
-  const [watchedPrice, watchedCash, watchedCard, appointmentDate] = useWatch({
+  const [watchedPrice, watchedCash, watchedCard, appointmentDate, watchedService, watchedDuration] = useWatch({
     control,
-    name: [priceName as any, cashName as any, cardName as any, "start_time"],
+    name: [priceName as any, cashName as any, cardName as any, "start_time", serviceFieldName as any, durationFieldName as any],
   });
   const remainingAmount = Math.max(
     0,
@@ -187,6 +192,8 @@ const InlinePaymentSection = ({
                     voucherCodeName={voucherCodeName as any}
                     remainingAmount={remainingAmount}
                     appointmentDate={appointmentDate as Date | null}
+                    serviceName={watchedService as string | null}
+                    durationMinutes={watchedDuration as number | null}
                     onSetVoucherPayment={(val) =>
                       setValue(
                         voucherAmountName as any,
@@ -461,6 +468,8 @@ const CompanionRow = ({
         voucherAmountName={`companions.${index}.voucherPayment`}
         voucherCodeName={`companions.${index}.voucherCode`}
         priceName={`companions.${index}.price`}
+        serviceFieldName={`companions.${index}.service_name`}
+        durationFieldName={`companions.${index}.duration`}
       />
     </Box>
   );
@@ -725,6 +734,8 @@ const NewBookingFormFields = () => {
           voucherAmountName="voucherPayment"
           voucherCodeName="voucherCode"
           priceName="price"
+          serviceFieldName="service_name"
+          durationFieldName="duration"
         />
       </Grid>
 

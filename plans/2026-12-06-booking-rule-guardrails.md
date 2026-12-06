@@ -297,5 +297,11 @@ src/lib/businessRules/
    `VoucherUseConfirmDialog`, the "no contact" confirm). 3.5 keeps the old "phone or email" contact
    check rather than the guide's "a phone", as the plan says. The voucher form prefills "canjeable
    desde dd/mm/yyyy" from the sale date until the note is edited.
-   Not done: the "Cubre…" line and the difference to pay in the voucher picker (section 4).
+   *Then (2026-12-06):* the voucher tooltip says "Cubre: masajes de 65 € o más[, de 60 min o más]
+   (tarifa del 02/12/2026)" (balance + the note's discount; only vouchers sold from 01/11/2026, and
+   only when that day's prices are known), and the voucher picker, once a voucher is picked, says what
+   the booking's treatment cost on the voucher's sale day and what is left to pay, exactly covered,
+   too cheap (new vouchers) or left on the voucher (old ones). Shared terms in
+   `src/lib/vouchers/terms.ts`. Deep Tissue is no longer offered as a voucher's treatment (user,
+   2026-12-06); rule 3.7 stays as a safety net for anything not coming from the form.
 5. Later, optional: the suggested-therapist ranking.

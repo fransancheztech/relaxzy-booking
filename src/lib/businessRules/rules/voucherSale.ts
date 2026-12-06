@@ -2,7 +2,7 @@ import { NOTES, VOUCHER_RULES } from "../config";
 import type { Finding, Rule } from "../types";
 import { formatBusinessDate } from "@/utils/businessTime";
 import { voucherFirstUsableDay } from "@/lib/vouchers/firstUsableDay";
-import { isExcludedService, isNewSystemVoucher } from "./voucherUse";
+import { isExcludedService, isNewSystemVoucher } from "@/lib/vouchers/terms";
 
 // What the voucher guide asks of a voucher being sold (GUÍA DE BONOS Y TARJETAS REGALO, sections 1,
 // 3 and 4). All of them warn. The notes, when there is one, go to the voucher's own notes.

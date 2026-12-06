@@ -330,7 +330,12 @@
     "voucherUsableFrom": "Válido desde {date}",
     "voucherTooEarly": "Vendido el {sold}. Por la regla de los 7 días no se puede usar hasta el {from}, y esta cita es el {appointment}.",
     "voucherExpiredOn": "Caducado: {date}",
-    "voucherUsedExpired": "Caducado: válido hasta el {expired}, y esta cita es el {appointment}."
+    "voucherUsedExpired": "Caducado: válido hasta el {expired}, y esta cita es el {appointment}.",
+    "voucherTariff": "Con la tarifa del bono ({date}), {service} {minutes} min cuesta {tariff}{discount, select, none {} other {; menos {discount} de la nota, {price}}}.",
+    "voucherPaysDifference": "El cliente paga {amount} de diferencia.",
+    "voucherCoversWhole": "El bono lo cubre entero.",
+    "voucherTooCheap": "Es más barato que el saldo ({balance}): los bonos vendidos desde el 01/11/2026 no se usan en un masaje más barato.",
+    "voucherLeftOver": "Quedan {amount} en el bono."
   },
   "BookingDelete": {
     "title": "¿Eliminar reserva?",
@@ -613,7 +618,8 @@
     "duration": "Duración",
     "notSpecified": "Sin especificar",
     "tariffPrice": "Precio de tarifa el {date}: {price} (sin descuentos)",
-    "purchasedForBoth": "Elige el tratamiento y la duración, o ninguno de los dos."
+    "purchasedForBoth": "Elige el tratamiento y la duración, o ninguno de los dos.",
+    "coversFrom": "Cubre: masajes de {price} o más{longEnough, select, yes {, de {minutes} min o más} other {}} (tarifa del {date})"
   },
   "Stats": {
     "totalRevenue": "Ingresos totales",

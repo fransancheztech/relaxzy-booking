@@ -5,6 +5,7 @@ import { FormControl, FormHelperText, Grid, InputLabel, MenuItem, Select, Typogr
 import { useTranslations } from "next-intl";
 import { businessIsoDate, formatBusinessDate } from "@/utils/businessTime";
 import { formatMoney } from "@/utils/formatMoney";
+import { isExcludedService } from "@/lib/vouchers/terms";
 
 type CatalogService = {
   id: string;
@@ -26,7 +27,8 @@ type Props = VoucherTreatment & {
 /**
  * What a voucher was bought for: treatment and duration, optional and always together
  * (plans/2026-12-06-booking-rule-guardrails.md, section 4). Only a record: the voucher is worth its
- * balance. Renders Grid items, for a parent Grid container.
+ * balance. Deep Tissue isn't offered: no voucher is sold for it (voucher guide, section 1). Renders
+ * Grid items, for a parent Grid container.
  */
 export default function VoucherTreatmentFields({
   serviceId,
@@ -52,6 +54,9 @@ export default function VoucherTreatmentFields({
   }, [day]);
 
   const service = services.find((s) => s.id === serviceId);
+  // The treatments a voucher can be bought for; a saved one that isn't (any more) still shows.
+  const offered = services.filter((s) => !isExcludedService(s.name));
+  const savedNotOffered = !!serviceId && services.length > 0 && !offered.some((s) => s.id === serviceId);
   const durations = service?.durations.map((d) => d.duration_minutes) ?? [];
   // A saved value that is no longer offered still shows, so the select never goes blank.
   if (durationMinutes && !durations.includes(durationMinutes)) durations.push(durationMinutes);
@@ -81,11 +86,11 @@ export default function VoucherTreatmentFields({
             <MenuItem value="">
               <em>{t("notSpecified")}</em>
             </MenuItem>
-            {services.map((s) => (
+            {offered.map((s) => (
               <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>
             ))}
-            {serviceId && !service && services.length > 0 && (
-              <MenuItem value={serviceId}>{savedServiceName ?? "?"}</MenuItem>
+            {savedNotOffered && (
+              <MenuItem value={serviceId!}>{service?.name ?? savedServiceName ?? "?"}</MenuItem>
             )}
           </Select>
           {errors?.service && <FormHelperText>{errors.service}</FormHelperText>}
