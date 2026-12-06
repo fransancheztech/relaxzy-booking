@@ -10,6 +10,8 @@ import {
 const handleSubmitUpdateBooking = async (
   data: BookingUpdateSchemaType & { id: string },
   clientResolution?: ClientResolution,
+  /** Turns a known error code from the route into the receptionist's language (null if unknown). */
+  errorText?: (code: string) => string | null,
 ): Promise<BookingSubmitResult> => {
   try {
     const start = new Date(data.start_time!);
@@ -43,7 +45,8 @@ const handleSubmitUpdateBooking = async (
           name: result?.conflict?.name ?? null,
         };
       }
-      toast.error(result?.error || "Error editing booking");
+      const code = typeof result?.error === "string" ? result.error : "";
+      toast.error((code && errorText?.(code)) || code || "Error editing booking");
       return { status: "error" };
     }
 

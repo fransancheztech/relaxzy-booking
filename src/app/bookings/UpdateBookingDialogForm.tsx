@@ -215,6 +215,10 @@ const UpdateBookingDialogForm = ({ open, onClose, bookingId, readOnly = false }:
     const result = await handleSubmitUpdateBooking(
       { ...normalizedData, id: bookingId },
       clientResolution,
+      // Names the field and the option exactly as the form shows them, in the user's language.
+      (code) => code === "CANCELLED_WITH_THERAPIST"
+        ? t("cancelledWithTherapist", { therapist: tCommon("therapist"), none: tCommon("none") })
+        : null,
     );
 
     if (result.status === "ok") {

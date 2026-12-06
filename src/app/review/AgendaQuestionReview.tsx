@@ -4,6 +4,7 @@ import { Alert, Box, Button, Chip, Paper, Stack, TextField, Typography } from "@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import type { AgendaQuestionDetails, ReviewAction, ReviewItem } from "@/lib/review/types";
 import type { DecidePayload } from "./ReviewItemCard";
 
@@ -29,8 +30,19 @@ const AgendaQuestionReview = ({ item, busy, onDecide }: Props) => {
 
       {/* The italic "Update (…)" paragraphs are later findings, as important as the question itself:
           only a line on the left sets them apart, never a fainter colour. */}
-      <Box sx={{ typography: "body2", "& p": { my: 0.75 }, "& p:has(> em:first-child)": { pl: 1.5, borderLeft: 3, borderColor: "info.light" } }}>
-        <ReactMarkdown>{q.text}</ReactMarkdown>
+      <Box
+        sx={{
+          typography: "body2",
+          "& p": { my: 0.75 },
+          "& p:has(> em:first-child)": { pl: 1.5, borderLeft: 3, borderColor: "info.light" },
+          "& ul": { my: 0.5, pl: 2.5 },
+          // Long evidence lists come as tables: scroll sideways rather than squeeze the card.
+          "& table": { display: "block", overflowX: "auto", borderCollapse: "collapse", my: 1, fontSize: "0.8rem" },
+          "& th, & td": { border: 1, borderColor: "divider", px: 1, py: 0.25, textAlign: "left", whiteSpace: "nowrap" },
+          "& th": { bgcolor: "action.hover", fontWeight: 600 },
+        }}
+      >
+        <ReactMarkdown remarkPlugins={[remarkGfm]}>{q.text}</ReactMarkdown>
       </Box>
 
       {q.suggestion && (

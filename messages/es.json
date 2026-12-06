@@ -238,7 +238,8 @@
     "conflictLinkEffect": "Se guardará {contact} en este cliente.",
     "conflictLinkEffectNoContact": "Se usará este cliente.",
     "conflictCreateNew": "{count, plural, one {No, es otra persona} other {No, ninguno de ellos}}",
-    "conflictCreateNewEffect": "Se creará un cliente nuevo: {name}."
+    "conflictCreateNewEffect": "Se creará un cliente nuevo: {name}.",
+    "cancelledWithTherapist": "Una reserva cancelada no puede tener terapeuta asignada. Pon «{therapist}» en «{none}» y después cancela la reserva."
   },
   "ManagePayments": {
     "title": "Gestionar pagos",

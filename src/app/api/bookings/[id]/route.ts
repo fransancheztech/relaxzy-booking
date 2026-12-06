@@ -270,14 +270,12 @@ export async function PUT(
         });
       }
 
-      // Reject therapist assignment on cancelled bookings
+      // Reject therapist assignment on cancelled bookings. A stable code, not a sentence: the
+      // form translates it into what to do (set the therapist to None, then cancel).
       if ("therapist_id" in bookingData && bookingData.therapist_id !== null) {
         const effectiveStatus = bookingData.status ?? currentBooking?.status;
         if (effectiveStatus === "cancelled") {
-          throw Object.assign(
-            new Error("Cannot assign a therapist to a cancelled booking"),
-            { httpStatus: 409 },
-          );
+          throw Object.assign(new Error("CANCELLED_WITH_THERAPIST"), { httpStatus: 409 });
         }
       }
 
