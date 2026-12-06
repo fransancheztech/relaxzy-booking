@@ -26,7 +26,6 @@ SELECT
   sd.created_at AS service_duration_created_at,
   sd.deleted_at AS service_duration_deleted_at,
   sdet.id AS service_details_id,
-  sdet.price AS service_catalog_price,
   sdet.notes AS service_details_notes,
   sdet.created_at AS service_details_created_at,
   sdet.deleted_at AS service_details_deleted_at,
