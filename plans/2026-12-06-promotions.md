@@ -1,0 +1,88 @@
+# Promotions with validity periods
+
+Plan written 2026-12-06 and rescoped the same day by the user. From the backlog item "Promociones con
+periodos de validez", the guidelines CRONOLOGÍA DE PRECIOS Y PROMOCIONES, COUPLES MASSAGE PROMOTION,
+PROMOCIÓN TARJETAS REGALO NAVIDAD REYES and GUÍA DE BONOS Y TARJETAS REGALO. Status: plan only.
+
+## Goal (user, 2026-12-06)
+
+A **live chronology of promotions**: one place to see past and current promotions and the days each was
+active, like the CRONOLOGÍA DE PRECIOS Y PROMOCIONES guideline, but kept up to date in the app and
+editable by admins **and** receptionists.
+
+## What it does NOT do (user, 2026-12-06)
+
+- **Bookings and vouchers don't change**: no promotion field, no promotion picker, no discount amount.
+  Discounts stay in the notes, which are flexible; recording them twice would be repeated work.
+- **Prices**: the price the forms suggest stays the one in Services, with no promotion applied. Any
+  promotion is calculated by hand from it, as the guidelines say.
+- **The bookings and vouchers tables** stay as they are.
+- **The "Cubre…" line** and the voucher coverage line stay as they are.
+
+## 1. Data (schema change)
+
+**`promotions`**: name, applies to (bookings / vouchers / both), first day, last day (empty = still
+active), detail (free text, e.g. "-10 € por pareja en 60 min, -15 € en 90 min"), optional link to its
+guideline in the app, notes; created/updated/deleted and a history table like the others, since
+receptionists edit it too.
+
+**Price changes are not typed again**: the page reads them from the price history (`services_prices`),
+so a price change entered on the Services page appears in the chronology by itself.
+
+## 2. The page "Promociones"
+
+For admins and receptionists (therapists don't see it), in the menu.
+
+- **Timeline**, like the chart in the CRONOLOGÍA guideline: a bar per promotion over the months, the
+  current ones reaching today, and a mark on each day the price list changed.
+- **List** below: name, applies to, from, to (or "Vigente"), a status (Vigente / Terminada / Próxima),
+  detail and guideline link. Add, edit and delete from there.
+
+## 3. Filled with the known promotions (data, after the user confirms)
+
+| Promotion | Applies to | Period | Detail |
+|---|---|---|---|
+| Promoción parejas (invierno) | bookings | user is checking the dates (notes from 01/01/2026 to 15/02/2026) | to confirm |
+| Promoción parejas (verano–otoño) | bookings | 03/07/2026 – 31/10/2026 | -10 € per couple in 60 min, -15 € in 90 min. On 01/09/2026 only the Meta ads changed |
+| Tarjetas regalo Navidad y Reyes 2026–27 | vouchers | 01/11/2026 – 27/12/2026 | 60: -5 € · 90: -7,50 € · 120: -10 €; 30 min no discount |
+| Descuento por pago en efectivo | bookings and physical vouchers | 05/09/2024 (the opening) – no end | -5 € on 60 min or more; not with any other discount |
+
+Discarded: a Christmas 2025–26 gift-card promotion (user: 2026 is the first year vouchers were
+discounted).
+
+## 4. Warning: a voucher on a booking that already has a discount (business-rules module)
+
+The voucher guide: "la reserva en la que se usa el bono no puede tener ninguna otra promoción ni
+descuento" (and the couples guideline: the promotion doesn't apply to redeeming gift cards). With no
+promotion field, the sign is the price: the booking costs less than it should.
+
+- **Standard price**: the Services price of the booking's treatment and length on the voucher's sale
+  day (vouchers keep their old prices), or on the booking's day when the sale day's is unknown.
+- **Minus the discount in the voucher's own note** (promotion or cash), which is allowed: that is how
+  the guide prices a booking paid with a discounted voucher. This covers the user's "vouchers without
+  'promo' in the notes", and also catches a promo voucher whose booking got a second discount on top.
+- **Warn when the booking's price is lower than that.** Note if she goes ahead:
+  `⚠ Bono V-… en reserva con descuento (55 € en vez de 60 €)`.
+- Skipped when the old-prices warning (3.8) already applies to that booking, so one problem never
+  gives two warnings; and when the price, treatment or length is unknown.
+- Drawbacks, acceptable for a warning: a courtesy discount or a typed price that's off also triggers
+  it; a voucher note writing its discount in an unusual way isn't recognised (the usual "Promo -5 €",
+  "5 € descontados por pago en efectivo" are).
+- No schema change: it can be built independently of the page.
+
+## Decisions
+
+1. **Summer–autumn couples promotion**: from 03/07/2026 (user, 2026-12-07). On 01/09/2026 only the Meta
+   ads were redesigned; discounts and conditions stayed the same. CRONOLOGÍA (13/07) and the couples
+   guideline (01/09) are being corrected by the user.
+2. **Cash discount**: since the opening, 05/09/2024 (user, 2026-12-07).
+3. **Winter couples promotion**: dates and discounts still to confirm (the user is checking).
+4. **Not now** (user, 2026-12-07): nothing this size is to be built at this point; the backlog item
+   describes this smaller scope for later.
+
+## Steps
+
+1. Migration (`promotions` + history), then stop for `db pull`.
+2. API routes (admins and receptionists) and the Promociones page with timeline and list.
+3. The known promotions as data, once Decisions 1–3 are answered (or entered from the page).
+4. The "voucher on a discounted booking" warning (independent of 1–3).
