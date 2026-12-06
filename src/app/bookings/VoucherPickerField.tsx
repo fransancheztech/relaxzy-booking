@@ -44,6 +44,7 @@ function VoucherPickerField<TFieldValues extends FieldValues>({
 }: Props<TFieldValues>) {
   const t = useTranslations("BookingPayment");
   const tErr = useTranslations("BookingPayment.errors");
+  const tv = useTranslations("Vouchers");
   const [options, setOptions] = useState<VoucherOption[]>([]);
   const [loading, setLoading] = useState(false);
   // The picked voucher, kept apart from the search results (which change as she types).
@@ -136,6 +137,11 @@ function VoucherPickerField<TFieldValues extends FieldValues>({
             renderOption={(props, option) => {
               const name = getClientName(option);
               const balance = option.balance != null ? formatMoney(Number(option.balance)) : null;
+              // The balance first; the treatment only as what it was bought for, never on its own.
+              const purchasedFor =
+                option.service_name && option.duration_minutes
+                  ? tv("purchasedForInline", { treatment: option.service_name, minutes: option.duration_minutes })
+                  : null;
               return (
                 <VoucherInfoTooltip key={option.id} info={option}>
                   <Box component="li" {...props} key={option.id}>
@@ -144,7 +150,7 @@ function VoucherPickerField<TFieldValues extends FieldValues>({
                         {option.code}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
-                        {[balance, name].filter(Boolean).join(" · ")}
+                        {[balance, purchasedFor, name].filter(Boolean).join(" · ")}
                       </Typography>
                     </Box>
                     {appointmentDate && isVoucherTooEarly(option.created_at, appointmentDate) && (

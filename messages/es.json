@@ -466,7 +466,30 @@
     "deleteWithName": "¿Estás seguro de que quieres eliminar {name}? Esta acción no se puede deshacer.",
     "deleteWithoutName": "¿Estás seguro de que quieres eliminar este servicio? Esta acción no se puede deshacer.",
     "serviceId": "ID de servicio:",
-    "priceEur": "Precio (€)"
+    "priceEur": "Precio (€)",
+    "pricesValidFrom": "Los precios nuevos se aplican desde",
+    "pricesValidFromHelp": "Solo para los precios que cambies o añadas: el precio anterior queda en el historial hasta el día antes. Hoy o un día anterior.",
+    "newPricesValidFrom": "Los precios se aplican desde",
+    "newPricesValidFromHelp": "Hoy, o el día en que empezaron si lo registras tarde.",
+    "priceSince": "desde el {date}",
+    "priceHistory": "Historial de precios",
+    "priceHistoryHelp": "Cada precio vale desde su fecha hasta el día antes del siguiente. Si un cambio se registró con un precio o una fecha equivocados, corrígelo aquí.",
+    "price": "Precio",
+    "priceFrom": "Desde",
+    "priceTo": "Hasta",
+    "priceCurrent": "Actual",
+    "correctPrice": "Corregir",
+    "priceCorrected": "Precio corregido",
+    "priceCorrectFailed": "No se pudo corregir el precio",
+    "noPriceHistory": "Todavía no hay precios registrados.",
+    "priceError": {
+      "PRICE_DATE_INVALID": "La fecha de los precios no es válida.",
+      "PRICE_DATE_FUTURE": "La fecha no puede ser futura: un cambio anunciado se registra el día que empieza.",
+      "PRICE_DATE_BEFORE_CURRENT": "El precio actual se aplica desde el {current}: un cambio nuevo empieza ese día o después. Para corregir fechas anteriores, usa el historial de precios.",
+      "PRICE_DATE_OUT_OF_ORDER": "{after, select, none {La fecha debe ser anterior al {before}, el día del cambio siguiente.} other {{before, select, none {La fecha debe ser posterior al {after}, el día del cambio anterior.} other {La fecha debe quedar entre el {after} y el {before}, los días de los cambios de antes y de después.}}}}",
+      "PRICE_INVALID": "El precio debe ser mayor que 0.",
+      "PRICE_NOT_FOUND": "Ese precio ya no existe. Cierra y vuelve a abrir el servicio."
+    }
   },
   "Therapists": {
     "newTherapist": "Nuevo terapeuta",
@@ -590,7 +613,17 @@
     "deleteUseReasonRequired": "El motivo es obligatorio",
     "invalidPhone": "Teléfono no válido. Para un número no español, añade el prefijo internacional (p. ej. +33 para Francia).",
     "placeholderName": "Un nombre parece un marcador (\"-\", \".\", \"walk in\"…). Escribe el nombre real del cliente.",
-    "paymentMethodRequired": "Elige cómo se pagó el bono: Efectivo o Tarjeta."
+    "paymentMethodRequired": "Elige cómo se pagó el bono: Efectivo o Tarjeta.",
+    "purchasedFor": "Comprado para",
+    "purchasedForOptional": "Comprado para (opcional)",
+    "purchasedForValue": "{treatment} {minutes} min",
+    "purchasedForInline": "comprado para {treatment} {minutes} min",
+    "purchasedForHelp": "Solo informativo. El bono vale su saldo: sirve para cualquier masaje de ese precio o más; si es más caro, se paga la diferencia.",
+    "treatment": "Tratamiento",
+    "duration": "Duración",
+    "notSpecified": "Sin especificar",
+    "tariffPrice": "Precio de tarifa el {date}: {price} (sin descuentos)",
+    "purchasedForBoth": "Elige el tratamiento y la duración, o ninguno de los dos."
   },
   "Stats": {
     "totalRevenue": "Ingresos totales",

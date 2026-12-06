@@ -51,6 +51,7 @@ import MethodChip from "@/components/payments/MethodChip";
 import { formatPhone } from "@/utils/phone";
 import { useTranslations } from "next-intl";
 import { useSubmitGuard } from "@/hooks/useSubmitGuard";
+import VoucherTreatmentFields from "@/components/VoucherTreatmentFields";
 
 type Client = {
   id: string;
@@ -98,6 +99,9 @@ type Details = {
     external_reference: string | null;
     buyer_id: string;
     recipient_id: string | null;
+    service_id: string | null;
+    duration_minutes: number | null;
+    services_names: { name: string } | null;
   };
   buyer: Client | null;
   recipient: Client | null;
@@ -119,6 +123,8 @@ interface EditData {
   notes: string;
   source: VoucherSource;
   external_reference: string;
+  service_id: string | null;
+  duration_minutes: number | null;
 }
 
 type Props = {
@@ -278,6 +284,8 @@ const VoucherDetailDialog = ({ voucherId, open, onClose, readOnly = false }: Pro
           details.voucher.source === "online" && details.voucher.external_reference?.startsWith("#")
             ? details.voucher.external_reference.slice(1)
             : details.voucher.external_reference ?? "",
+        service_id: details.voucher.service_id,
+        duration_minutes: details.voucher.duration_minutes,
       });
       setEditMode(false);
     }
@@ -337,6 +345,10 @@ const VoucherDetailDialog = ({ voucherId, open, onClose, readOnly = false }: Pro
       }
       if (isPlaceholderClientName(editData.buyer_name) || isPlaceholderClientName(editData.recipient_name)) {
         toast.error(t("placeholderName"));
+        return;
+      }
+      if (!editData.service_id !== !editData.duration_minutes) {
+        toast.error(t("purchasedForBoth"));
         return;
       }
       try {
@@ -486,6 +498,15 @@ const VoucherDetailDialog = ({ voucherId, open, onClose, readOnly = false }: Pro
                         {details.voucher.external_reference && (
                           <>{" · "}<strong>{t("externalReference")}:</strong> {details.voucher.external_reference}</>
                         )}
+                        {details.voucher.services_names && details.voucher.duration_minutes && (
+                          <>
+                            {" · "}<strong>{t("purchasedFor")}:</strong>{" "}
+                            {t("purchasedForValue", {
+                              treatment: details.voucher.services_names.name,
+                              minutes: details.voucher.duration_minutes,
+                            })}
+                          </>
+                        )}
                         {details.voucher.notes && (
                           <>{" · "}<strong>{tCommon("notes")}:</strong> {details.voucher.notes}</>
                         )}
@@ -611,6 +632,20 @@ const VoucherDetailDialog = ({ voucherId, open, onClose, readOnly = false }: Pro
                           }
                         />
                       </Grid>
+                      <Grid size={12}>
+                        <Typography variant="caption" color="text.secondary" fontWeight={600}>
+                          {t("purchasedForOptional")}
+                        </Typography>
+                      </Grid>
+                      <VoucherTreatmentFields
+                        serviceId={editData?.service_id ?? null}
+                        durationMinutes={editData?.duration_minutes ?? null}
+                        saleDate={editData?.created_at}
+                        savedServiceName={details.voucher.services_names?.name}
+                        onChange={(next) =>
+                          setEditData((p) => p && ({ ...p, service_id: next.serviceId, duration_minutes: next.durationMinutes }))
+                        }
+                      />
                       <Grid size={12}>
                         <TextField size="small" fullWidth label={tCommon("notes")}
                           value={editData?.notes ?? ""}

@@ -20,6 +20,7 @@ import {
   FormProvider,
   useForm,
   useFieldArray,
+  useWatch,
 } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import SaveIcon from "@mui/icons-material/Save";
@@ -37,6 +38,10 @@ import {
 } from "@/schemas/service.schema";
 import handleSubmitUpdateService from "@/handlers/handleSubmitupdateService";
 import { useSubmitGuard } from "@/hooks/useSubmitGuard";
+import { usePriceErrorText } from "@/hooks/usePriceErrorText";
+import { BusinessDatePicker } from "@/components/BusinessDatePickers";
+import { businessIsoDate, formatIsoDay } from "@/utils/businessTime";
+import ServicePriceHistory, { type PricePeriod } from "./ServicePriceHistory";
 
 type Props = {
   open: boolean;
@@ -63,6 +68,13 @@ const UpdateServiceDialogForm = ({
 
   const [loading, setLoading] = useState(false);
   const { submitting, guard } = useSubmitGuard();
+  const priceErrorText = usePriceErrorText();
+  // The day changed or added prices apply from (today unless a late change is entered).
+  const [pricesFrom, setPricesFrom] = useState<Date | null>(new Date());
+  // The day each duration's current price applies from, by minutes, and the full price history.
+  const [priceSince, setPriceSince] = useState<Record<string, string | null>>({});
+  const [priceHistory, setPriceHistory] = useState<PricePeriod[]>([]);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const methods = useForm<
     BaseServiceSchemaTypeInput,
@@ -79,6 +91,7 @@ const UpdateServiceDialogForm = ({
     control,
     name: "duration_prices",
   });
+  const watchedPrices = useWatch({ control, name: "duration_prices" });
 
   const addDuration = () => {
     const durations = methods
@@ -105,7 +118,13 @@ const UpdateServiceDialogForm = ({
           short_name?: string;
           notes?: string;
           duration_prices: ServiceDurationPriceSchemaType[];
+          price_since: Record<string, string | null>;
+          price_history: PricePeriod[];
         } = await res.json();
+
+        setPriceSince(data.price_since ?? {});
+        setPriceHistory(data.price_history ?? []);
+        setPricesFrom(new Date());
 
         reset({
           name: data.name,
@@ -124,15 +143,18 @@ const UpdateServiceDialogForm = ({
     };
 
     loadService();
-  }, [open, serviceId]);
+    // reloadKey: after a correction in the price history, today's prices may have changed, so the
+    // form is loaded again (saving it with the old figures would undo the correction).
+  }, [open, serviceId, reloadKey]);
 
   const onSubmit = (data: BaseServiceSchemaType) =>
     guard(async () => {
       try {
-        await handleSubmitUpdateService({
-          id: serviceId,
-          ...data,
-        });
+        const saved = await handleSubmitUpdateService(
+          { id: serviceId, ...data, prices_valid_from: businessIsoDate(pricesFrom) ?? undefined },
+          priceErrorText,
+        );
+        if (!saved) return;
         reset();
         onClose();
       } catch (error) {
@@ -263,7 +285,10 @@ const UpdateServiceDialogForm = ({
                           }
                           helperText={
                             formState.errors.duration_prices?.[index]?.price
-                              ?.message
+                              ?.message ??
+                            (priceSince[String(watchedPrices?.[index]?.duration)]
+                              ? t("priceSince", { date: formatIsoDay(priceSince[String(watchedPrices?.[index]?.duration)]) })
+                              : undefined)
                           }
                         />
                       )}
@@ -298,6 +323,26 @@ const UpdateServiceDialogForm = ({
                 >
                   {t("addDuration")}
                 </Button>
+              </Grid>
+
+              <Grid size={12} sx={{ mt: 1 }}>
+                <BusinessDatePicker
+                  label={t("pricesValidFrom")}
+                  value={pricesFrom}
+                  onChange={setPricesFrom}
+                  disableFuture
+                  slotProps={{
+                    textField: { size: "small", fullWidth: true, helperText: t("pricesValidFromHelp") },
+                  }}
+                />
+              </Grid>
+
+              <Grid size={12}>
+                <ServicePriceHistory
+                  serviceId={serviceId}
+                  history={priceHistory}
+                  onChanged={() => setReloadKey((k) => k + 1)}
+                />
               </Grid>
             </Grid>
           </DialogContent>

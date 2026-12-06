@@ -466,7 +466,30 @@
     "deleteWithName": "Are you sure you want to delete {name}? This action cannot be undone.",
     "deleteWithoutName": "Are you sure you want to delete this service? This action cannot be undone.",
     "serviceId": "Service ID:",
-    "priceEur": "Price (€)"
+    "priceEur": "Price (€)",
+    "pricesValidFrom": "New prices apply from",
+    "pricesValidFromHelp": "Only for the prices you change or add: the previous price stays in the history until the day before. Today or an earlier day.",
+    "newPricesValidFrom": "Prices apply from",
+    "newPricesValidFromHelp": "Today, or the day they started if you're entering it late.",
+    "priceSince": "since {date}",
+    "priceHistory": "Price history",
+    "priceHistoryHelp": "Each price applies from its date until the day before the next one. If a change was recorded with the wrong price or date, correct it here.",
+    "price": "Price",
+    "priceFrom": "From",
+    "priceTo": "To",
+    "priceCurrent": "Current",
+    "correctPrice": "Correct",
+    "priceCorrected": "Price corrected",
+    "priceCorrectFailed": "Couldn't correct the price",
+    "noPriceHistory": "No prices recorded yet.",
+    "priceError": {
+      "PRICE_DATE_INVALID": "The prices' date isn't valid.",
+      "PRICE_DATE_FUTURE": "The date can't be in the future: an announced change is entered on the day it starts.",
+      "PRICE_DATE_BEFORE_CURRENT": "The current price applies from {current}: a new change starts that day or later. To correct earlier dates, use the price history.",
+      "PRICE_DATE_OUT_OF_ORDER": "{after, select, none {The date must be before {before}, the day of the next change.} other {{before, select, none {The date must be after {after}, the day of the previous change.} other {The date must be between {after} and {before}, the days of the changes before and after it.}}}}",
+      "PRICE_INVALID": "The price must be greater than 0.",
+      "PRICE_NOT_FOUND": "That price no longer exists. Close and reopen the service."
+    }
   },
   "Therapists": {
     "newTherapist": "New Therapist",
@@ -590,7 +613,17 @@
     "deleteUseReasonRequired": "A reason is required",
     "invalidPhone": "Invalid phone. For a non-Spanish number, add the international prefix (e.g. +33 for France).",
     "placeholderName": "A name looks like a placeholder (\"-\", \".\", \"walk in\"…). Enter the client's real name.",
-    "paymentMethodRequired": "Choose how the voucher was paid: Cash or Card."
+    "paymentMethodRequired": "Choose how the voucher was paid: Cash or Card.",
+    "purchasedFor": "Bought for",
+    "purchasedForOptional": "Bought for (optional)",
+    "purchasedForValue": "{treatment} {minutes} min",
+    "purchasedForInline": "bought for {treatment} {minutes} min",
+    "purchasedForHelp": "For the record only. The voucher is worth its balance: it covers any massage of that price or more; if it costs more, the client pays the difference.",
+    "treatment": "Treatment",
+    "duration": "Duration",
+    "notSpecified": "Not specified",
+    "tariffPrice": "List price on {date}: {price} (before discounts)",
+    "purchasedForBoth": "Choose both the treatment and the duration, or neither."
   },
   "Stats": {
     "totalRevenue": "Total revenue",

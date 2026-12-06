@@ -35,6 +35,8 @@ type VoucherRow = {
   buyer_id: string;
   recipient_name: string | null;
   recipient_surname: string | null;
+  service_name: string | null;
+  duration_minutes: number | null;
 };
 
 // "Breakage": the voucher has expired but the client still has unused balance.
@@ -118,6 +120,18 @@ const VouchersTable = () => {
         type: "number",
         valueGetter: (_, row) => (row.balance != null ? Number(row.balance) : null),
         valueFormatter: (value: number | null) => (value != null ? formatMoney(value) : "—"),
+      },
+      {
+        // What it was bought for: a record, next to the balance it is worth (never shown alone).
+        field: "purchased_for",
+        headerName: t("purchasedFor"),
+        flex: 1,
+        sortable: false,
+        filterable: false,
+        valueGetter: (_value, row) =>
+          row.service_name && row.duration_minutes
+            ? t("purchasedForValue", { treatment: row.service_name, minutes: row.duration_minutes })
+            : "—",
       },
       {
         field: "expiration_date",

@@ -165,7 +165,7 @@ model services_details {
   id                  String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   service_name_id     String             @db.Uuid
   service_duration_id String             @db.Uuid
-  price               Decimal            @db.Decimal(10, 2)
+  price               Decimal?           @db.Decimal(10, 2)
   created_at          DateTime?          @default(now()) @db.Timestamptz(6)
   deleted_at          DateTime?          @db.Timestamptz(6)
   notes               String?
@@ -198,6 +198,7 @@ model services_durations {
   created_at       DateTime?          @default(now()) @db.Timestamptz(6)
   deleted_at       DateTime?          @db.Timestamptz(6)
   services_details services_details[]
+  services_prices  services_prices[]
 }
 
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
@@ -223,6 +224,8 @@ model services_names {
   deleted_at       DateTime?          @db.Timestamptz(6)
   bookings         bookings[]
   services_details services_details[]
+  services_prices  services_prices[]
+  vouchers         vouchers[]
 }
 
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
@@ -267,19 +270,22 @@ model payment_events_log {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model vouchers {
-  id                 String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  code               String         @unique
-  buyer_id           String         @db.Uuid
-  recipient_id       String?        @db.Uuid
-  balance            Decimal?       @db.Decimal(10, 2)
-  expiration_date    DateTime       @db.Timestamptz(6)
-  created_at         DateTime?      @default(dbgenerated("(now() AT TIME ZONE 'utc'::text)")) @db.Timestamptz(6)
-  updated_at         DateTime?      @default(dbgenerated("(now() AT TIME ZONE 'utc'::text)")) @db.Timestamptz(6)
-  deleted_at         DateTime?      @db.Timestamptz(6)
+  id                 String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code               String          @unique
+  buyer_id           String          @db.Uuid
+  recipient_id       String?         @db.Uuid
+  balance            Decimal?        @db.Decimal(10, 2)
+  expiration_date    DateTime        @db.Timestamptz(6)
+  created_at         DateTime?       @default(dbgenerated("(now() AT TIME ZONE 'utc'::text)")) @db.Timestamptz(6)
+  updated_at         DateTime?       @default(dbgenerated("(now() AT TIME ZONE 'utc'::text)")) @db.Timestamptz(6)
+  deleted_at         DateTime?       @db.Timestamptz(6)
   notes              String?
   source             voucher_source
   external_reference String?
+  service_id         String?         @db.Uuid
+  duration_minutes   Int?
   payments           payments[]
+  services_names     services_names? @relation(fields: [service_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "vouchers_service_name_fkey")
 
   @@index([buyer_id])
   @@index([recipient_id])
@@ -303,6 +309,8 @@ model vouchers_history {
   external_reference String?
   changed_at         DateTime?       @default(now()) @db.Timestamptz(6)
   changed_by         String?         @db.Uuid
+  service_id         String?         @db.Uuid
+  duration_minutes   Int?
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -539,6 +547,41 @@ model review_items {
   @@index([client_id], map: "review_items_client_idx", where: raw("(client_id IS NOT NULL)"))
   @@index([kind, status])
   @@index([voucher_id], map: "review_items_voucher_idx", where: raw("(voucher_id IS NOT NULL)"))
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model services_prices {
+  id                  String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  service_name_id     String             @db.Uuid
+  service_duration_id String             @db.Uuid
+  price               Decimal            @db.Decimal(10, 2)
+  valid_from          DateTime           @db.Date
+  notes               String?
+  created_at          DateTime           @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime           @default(now()) @db.Timestamptz(6)
+  deleted_at          DateTime?          @db.Timestamptz(6)
+  services_durations  services_durations @relation(fields: [service_duration_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "services_prices_service_duration_fkey")
+  services_names      services_names     @relation(fields: [service_name_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "services_prices_service_name_fkey")
+
+  @@unique([service_name_id, service_duration_id, valid_from], map: "services_prices_active_unique", where: raw("(deleted_at IS NULL)"))
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model services_prices_history {
+  id                  String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  service_price_id    String?      @db.Uuid
+  service_name_id     String?      @db.Uuid
+  service_duration_id String?      @db.Uuid
+  price               Decimal?     @db.Decimal(10, 2)
+  valid_from          DateTime?    @db.Date
+  notes               String?
+  created_at          DateTime?    @db.Timestamptz(6)
+  updated_at          DateTime?    @db.Timestamptz(6)
+  deleted_at          DateTime?    @db.Timestamptz(6)
+  change_type         change_type?
+  changed_at          DateTime?    @default(now()) @db.Timestamptz(6)
+  changed_by          String?      @db.Uuid
 }
 
 view bookings_with_details {

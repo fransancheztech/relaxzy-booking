@@ -13,6 +13,7 @@ import { formatZodError } from "@/utils/zodApiError";
 import { resolvePhoneUpdate } from "@/utils/phone";
 import { canonicalEmail } from "@/utils/email";
 import { normalizeClientName, normalizeClientSurname } from "@/utils/names";
+import { readVoucherTreatment } from "@/lib/vouchers/treatment";
 
 const norm = (v?: string | null) => (v && v.trim() !== "" ? v.trim() : null);
 
@@ -40,6 +41,13 @@ export async function PATCH(
       return NextResponse.json({ error: "Voucher not found" }, { status: 404 });
     }
 
+    // What the voucher was bought for, when the body sends it: both or neither.
+    const treatment =
+      "service_id" in body || "duration_minutes" in body ? await readVoucherTreatment(prisma, body) : null;
+    if (treatment && "error" in treatment) {
+      return NextResponse.json({ error: treatment.error }, { status: 400 });
+    }
+
     const performed_by = await getCurrentUserId();
 
     await prisma.$transaction(async (tx) => {
@@ -65,6 +73,11 @@ export async function PATCH(
         const effectiveSource = (voucherData.source as "physical" | "online" | undefined) ?? voucher.source;
         voucherData.external_reference =
           ref && effectiveSource === "online" && !ref.startsWith("#") ? `#${ref}` : ref;
+      }
+
+      if (treatment) {
+        voucherData.service_id = treatment.service_id;
+        voucherData.duration_minutes = treatment.duration_minutes;
       }
 
       if (Object.keys(voucherData).length > 0) {

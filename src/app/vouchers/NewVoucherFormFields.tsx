@@ -13,6 +13,7 @@ import { addBusinessDays } from "@/utils/businessTime";
 import { BUSINESS_TIMEZONE } from "@/constants";
 import { DateTime } from "luxon";
 import MethodPicker from "@/components/payments/MethodPicker";
+import VoucherTreatmentFields from "@/components/VoucherTreatmentFields";
 
 // "Created at" is seeded with the moment the form was opened, so its odd seconds/milliseconds
 // mark a time the receptionist never touched — on a back-dated voucher that default time is
@@ -51,10 +52,12 @@ const NewVoucherFormFields = () => {
   const {
     control,
     setValue,
-    formState: { errors, dirtyFields },
+    formState: { errors, dirtyFields, isSubmitted },
   } = useFormContext<VoucherSchemaInput>();
   const source = useWatch({ control, name: "source" });
   const createdAt = useWatch({ control, name: "created_at" });
+  const serviceId = useWatch({ control, name: "service_id" });
+  const durationMinutes = useWatch({ control, name: "duration_minutes" });
 
   // Keep the expiry defaulted to exactly 180 days after the (sale) created_at date. Recompute
   // whenever created_at changes — including backdating — but stop once the receptionist
@@ -153,6 +156,21 @@ const NewVoucherFormFields = () => {
           )}
         />
       </Grid>
+
+      <Grid size={12}>
+        <Typography variant="caption" color="text.secondary" fontWeight={600}>{t("purchasedForOptional")}</Typography>
+      </Grid>
+      <VoucherTreatmentFields
+        serviceId={serviceId || null}
+        durationMinutes={durationMinutes == null || durationMinutes === "" ? null : Number(durationMinutes)}
+        saleDate={createdAt as Date | undefined}
+        onChange={(next) => {
+          const opts = { shouldDirty: true, shouldValidate: isSubmitted };
+          setValue("service_id", next.serviceId ?? "", opts);
+          setValue("duration_minutes", next.durationMinutes ?? undefined, opts);
+        }}
+        errors={{ service: errors.service_id?.message, duration: errors.duration_minutes?.message }}
+      />
 
       <Grid size={4}>
         <Controller

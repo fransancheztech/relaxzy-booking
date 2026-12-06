@@ -40,6 +40,29 @@ export function nowBusiness(): DateTime {
   return DateTime.now().setZone(BUSINESS_TIMEZONE);
 }
 
+/** The business day `value` falls on, as YYYY-MM-DD (null when empty or invalid). */
+export function businessIsoDate(value: DateInput): string | null {
+  return toBusiness(value)?.toISODate() ?? null;
+}
+
+/** Today's business day, as YYYY-MM-DD. */
+export function businessTodayIso(): string {
+  return nowBusiness().toISODate()!;
+}
+
+/** A business day stored as YYYY-MM-DD, shown as dd/MM/yyyy (no time zone involved). */
+export function formatIsoDay(day: string | null | undefined, fallback = "—"): string {
+  const m = day?.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : fallback;
+}
+
+/** A business day stored as YYYY-MM-DD, as the instant a BusinessDatePicker expects (its Madrid midnight). */
+export function isoDayToDate(day: string | null | undefined): Date | null {
+  if (!day) return null;
+  const dt = DateTime.fromISO(day, { zone: BUSINESS_TIMEZONE });
+  return dt.isValid ? dt.toJSDate() : null;
+}
+
 /** UTC instant for the START of the business day that `value` falls on (inclusive range start). */
 export function businessDayStartUtc(value: DateInput): Date | null {
   const dt = toBusiness(value);

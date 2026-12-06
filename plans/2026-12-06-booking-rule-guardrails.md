@@ -150,9 +150,12 @@ them. Adding them makes rule 3.7 possible and lets 3.2 compare durations.
 Vouchers sold under an older price list keep their old prices (user, 2026-12-06). So no voucher check
 may take a price from the current Services tables: `services_details` only holds today's price.
 
-- **What it needs:** the price of each treatment and duration on any past date. A new table, e.g.
-  `service_price_periods (service_name_id, service_duration_id, price, valid_from, valid_to)`, one row
-  per price that is no longer current. Today's price stays in `services_details`, as now.
+- **What it needs:** the price of each treatment and duration on any past date. A new table
+  `services_prices (service_name_id, service_duration_id, price, valid_from)` (named like the other
+  `services_*` tables, user 2026-12-06), one row per price change, today's price included: a price
+  lasts until the next row's `valid_from`, so periods can't overlap or leave gaps, and the period's end
+  shown on the Services page is computed. Before the first row the price is unknown. Until the app
+  reads its prices from here, `services_details.price` stays too and the latest row must equal it.
 - **Kept up to date by itself, with an editable date** (user, 2026-12-06): when a price is changed on the
   Services page, the form asks from which day the new price applies (default: today; an earlier day
   is allowed, for a change entered late). The old price is saved as a closed period ending the day
@@ -258,5 +261,23 @@ src/lib/businessRules/
 3. **Voucher fields (section 4) and price history (section 4b):** the migrations, then stop for
    `db pull` + `prisma generate`; then the form, the table, the tooltip and the picker. The past price
    periods are proposed from the agendas and confirmed by the user before their SQL is written.
+   *Migrations written 2026-12-06, waiting to be run:*
+   `prisma/manual-migrations/2026-12-06-voucher-treatment-duration.sql` (the two voucher columns, CHECK
+   that they go together, history columns and trigger) and
+   `prisma/manual-migrations/2026-12-06-service-price-history.sql` (`services_prices` + history, filled
+   from the CRONOLOGÍA guideline: the previous prices from 01/05/2026, today's from 01/09/2026).
+   *Both run 2026-12-06.* `services_prices` is the only place prices live (user, 2026-12-06):
+   `src/lib/services/prices.ts` (price on any day, history, `setPriceFrom`, `correctPriceChange`) and
+   `src/lib/services/catalog.ts`; the services routes read prices from there (`GET /api/services?date=`
+   gives a past day's list). Services page: "prices apply from" date (today or earlier), "since" under
+   each price, and the price history with corrections (`PATCH /api/services/[id]/prices/[priceId]`).
+   Vouchers: treatment + duration in the new and edit forms (`VoucherTreatmentFields`, with that sale
+   day's list price as a hint), the table ("Comprado para" column), the tooltip and the picker
+   ("60 € · comprado para Thai Oil 60 min"). The "Cubre…" line and the difference to pay move to
+   step 4, with the price checks of rule 3.8.
+   *Retiring `services_details.price`:* `2026-12-06-services-details-price-optional.sql` (NOT NULL
+   dropped) → the code stops writing it (two lines marked TEMPORARY, and `syncDetailPrice`) → once
+   deployed, a last file drops the column, the history trigger's copy of it and the unused
+   `bookings_with_details` view's column.
 4. **Voucher warnings 3.1–3.8.**
 5. Later, optional: the suggested-therapist ranking.

@@ -20,6 +20,9 @@ export type VoucherInfo = {
   source?: string | null;
   external_reference?: string | null;
   notes?: string | null;
+  /** What the voucher was bought for (a record only: it is worth its balance). */
+  service_name?: string | null;
+  duration_minutes?: number | null;
 };
 
 function fullName(first?: string | null, last?: string | null): string {
@@ -57,8 +60,12 @@ export default function VoucherInfoTooltip({ info, children, placement = "left" 
     : null;
   const externalRef = info.external_reference?.trim() || null;
   const notes = info.notes?.trim() || null;
+  const purchasedFor =
+    info.service_name && info.duration_minutes
+      ? tv("purchasedForValue", { treatment: info.service_name, minutes: info.duration_minutes })
+      : null;
 
-  const hasInfo = !!(buyer || recipient || created || expires || source || externalRef || notes);
+  const hasInfo = !!(buyer || recipient || created || expires || source || externalRef || notes || purchasedFor);
   if (!hasInfo) return children;
 
   const content = (
@@ -67,6 +74,7 @@ export default function VoucherInfoTooltip({ info, children, placement = "left" 
       {recipient && <span>{tv("recipient")}: {recipient}</span>}
       {created && <span>{tv("created")}: {created}</span>}
       {expires && <span>{tv("expires")}: {expires}</span>}
+      {purchasedFor && <span>{tv("purchasedFor")}: {purchasedFor}</span>}
       {source && <span>{tv("source")}: {source}</span>}
       {externalRef && <span>{tv("externalReference")}: {externalRef}</span>}
       {notes && <span>{tv("notes")}: {notes}</span>}

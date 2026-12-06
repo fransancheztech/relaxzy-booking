@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { catalogSelect, withPrices } from "@/lib/services/catalog";
+import { businessTodayIso } from "@/utils/businessTime";
 
 export async function POST(req: NextRequest) {
   try {
@@ -24,43 +26,13 @@ export async function POST(req: NextRequest) {
         orderBy: {
           [sort?.field ?? "name"]: sort?.sort ?? "desc",
         },
-        include: {
-          services_details: {
-            where: {
-              deleted_at: null,
-              services_durations: {
-                deleted_at: null,
-              },
-            },
-            include: {
-              services_durations: true,
-            },
-            orderBy: {
-              services_durations: {
-                duration: "asc",
-              },
-            },
-          },
-        },
+        select: catalogSelect,
       }),
       prisma.services_names.count({ where }),
     ]);
 
-    const rows = services.map((service) => ({
-      id: service.id,
-      name: service.name,
-      short_name: service.short_name,
-      notes: service.notes,
-      created_at: service.created_at,
-      durations: service.services_details.map((detail) => ({
-        service_details_id: detail.id,
-        duration_id: detail.services_durations.id,
-        duration_minutes: Number(detail.services_durations.duration),
-        duration_notes: detail.services_durations.notes,
-        price: Number(detail.price),
-        notes: detail.notes,
-      })),
-    }));
+    // Today's prices, from the price history.
+    const rows = await withPrices(prisma, services, businessTodayIso());
 
     return NextResponse.json({ rows, total });
   } catch (error) {

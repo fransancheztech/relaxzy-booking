@@ -39,7 +39,20 @@ export const VoucherSchema = z.object({
     external_reference: z.string().optional(),
     expiration_date: z.date({ error: "Expiration date is required" }),
     created_at: z.date().optional(),
+    // What the voucher was bought for: optional, both or neither (src/lib/vouchers/treatment.ts).
+    service_id: z.string().optional(),
+    duration_minutes: z.preprocess(
+        (v) => (v === "" || v === null || v === undefined ? undefined : Number(v)),
+        z.number().int().positive().optional(),
+    ),
 }).superRefine((data, ctx) => {
+    if (data.service_id && data.duration_minutes == null) {
+        ctx.addIssue({ code: "custom", message: "Choose the duration too, or no treatment", path: ["duration_minutes"] });
+    }
+    if (!data.service_id && data.duration_minutes != null) {
+        ctx.addIssue({ code: "custom", message: "Choose the treatment too, or no duration", path: ["service_id"] });
+    }
+
     // Contact info (phone/email) is encouraged but not enforced here — the New Voucher
     // dialog warns the receptionist on submit instead of blocking. Names stay required.
     const hasRecipient = !!(data.recipient_name || data.recipient_surname || data.recipient_email || data.recipient_phone);

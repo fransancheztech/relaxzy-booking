@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { BaseServiceSchema } from "@/schemas/service.schema";
 import { getCurrentUserId } from "@/lib/auth/getCurrentUserId";
+import { catalogSelect, withPrices } from "@/lib/services/catalog";
+import { PriceChangeError, priceHistory, setPriceFrom } from "@/lib/services/prices";
+import { businessTodayIso } from "@/utils/businessTime";
 
 export async function GET(
   req: NextRequest,
@@ -12,27 +15,27 @@ export async function GET(
   try {
     const service = await prisma.services_names.findFirst({
       where: { id, deleted_at: null },
-      include: {
-        services_details: {
-          where: { deleted_at: null },
-          include: { services_durations: true },
-          orderBy: { services_durations: { duration: "asc" } },
-        },
-      },
+      select: catalogSelect,
     });
 
     if (!service) {
       return NextResponse.json({ error: "Service not found" }, { status: 404 });
     }
 
+    const [priced] = await withPrices(prisma, [service], businessTodayIso());
+
     return NextResponse.json({
       name: service.name,
       short_name: service.short_name ?? "",
       notes: service.notes ?? "",
-      duration_prices: service.services_details.map((d) => ({
-        duration: Number(d.services_durations.duration),
-        price: Number(d.price),
+      duration_prices: priced.durations.map((d) => ({
+        duration: d.duration_minutes,
+        price: d.price ?? 0,
       })),
+      // The day each duration's current price applies from, by minutes.
+      price_since: Object.fromEntries(priced.durations.map((d) => [d.duration_minutes, d.price_since])),
+      // Every price each duration has had, including durations no longer offered.
+      price_history: await priceHistory(prisma, id),
     });
   } catch (error) {
     console.error(error);
@@ -55,6 +58,8 @@ export async function PATCH(
     }
 
     const { name, short_name, notes, duration_prices } = parsed.data;
+    // The day the changed or added prices apply from (today unless a past day is given).
+    const validFrom: string = body.prices_valid_from ?? businessTodayIso();
 
     const performed_by = await getCurrentUserId();
     await prisma.$transaction(async (tx) => {
@@ -65,16 +70,18 @@ export async function PATCH(
         data: { name, short_name, notes },
       });
 
-      const existingDetails = await tx.services_details.findMany({
-        where: { service_name_id: id, deleted_at: null },
-        include: { services_durations: true },
+      // Every duration this service has had, removed ones included: a duration removed and added
+      // back revives its row (a new one would break the unique treatment + duration pair).
+      const allDetails = await tx.services_details.findMany({
+        where: { service_name_id: id },
+        select: { id: true, service_duration_id: true, deleted_at: true, services_durations: { select: { duration: true } } },
       });
 
       const incomingDurations = duration_prices.map((d) => d.duration);
 
       // Soft-delete removed
-      const toDelete = existingDetails.filter(
-        (d) => !incomingDurations.includes(Number(d.services_durations.duration))
+      const toDelete = allDetails.filter(
+        (d) => !d.deleted_at && !incomingDurations.includes(Number(d.services_durations.duration))
       );
       if (toDelete.length) {
         await tx.services_details.updateMany({
@@ -83,7 +90,7 @@ export async function PATCH(
         });
       }
 
-      // Upsert durations + details
+      // Upsert durations + details; prices go to the price history.
       for (const item of duration_prices) {
         const durationRow = await tx.services_durations.upsert({
           where: { duration: item.duration },
@@ -91,29 +98,35 @@ export async function PATCH(
           create: { duration: item.duration },
         });
 
-        const existingDetail = existingDetails.find(
-          (d) => d.service_duration_id === durationRow.id
-        );
+        const existingDetail = allDetails.find((d) => d.service_duration_id === durationRow.id);
 
-        if (existingDetail) {
-          await tx.services_details.update({
-            where: { id: existingDetail.id },
-            data: { price: item.price },
-          });
-        } else {
+        if (!existingDetail) {
           await tx.services_details.create({
             data: {
               service_name_id: id,
               service_duration_id: durationRow.id,
+              // TEMPORARY: still required until 2026-12-06-services-details-price-optional.sql is run.
               price: item.price,
             },
           });
+        } else if (existingDetail.deleted_at) {
+          await tx.services_details.update({ where: { id: existingDetail.id }, data: { deleted_at: null } });
         }
+
+        await setPriceFrom(tx, {
+          serviceNameId: id,
+          serviceDurationId: durationRow.id,
+          price: item.price,
+          validFrom,
+        });
       }
     });
 
     return NextResponse.json({ success: true });
   } catch (error) {
+    if (error instanceof PriceChangeError) {
+      return NextResponse.json({ error: error.code, params: error.params }, { status: 400 });
+    }
     console.error(error);
     return NextResponse.json({ error: "Error updating service" }, { status: 500 });
   }

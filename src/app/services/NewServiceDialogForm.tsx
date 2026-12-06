@@ -22,7 +22,7 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import AddCircleIcon from "@mui/icons-material/AddCircle";
 import CloseIcon from "@mui/icons-material/Close";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   BaseServiceSchema,
@@ -32,6 +32,9 @@ import {
 } from "@/schemas/service.schema";
 import handleSubmitCreateService from "@/handlers/handleSubmitCreateService";
 import { useSubmitGuard } from "@/hooks/useSubmitGuard";
+import { usePriceErrorText } from "@/hooks/usePriceErrorText";
+import { BusinessDatePicker } from "@/components/BusinessDatePickers";
+import { businessIsoDate } from "@/utils/businessTime";
 
 type Props = {
   open: boolean;
@@ -60,6 +63,9 @@ const NewServiceDialogForm = ({ open, onClose }: Props) => {
 
   const { control, formState, reset, handleSubmit } = methods;
   const { submitting, guard } = useSubmitGuard();
+  const priceErrorText = usePriceErrorText();
+  // The day the prices apply from: today, or an earlier day for a service entered late.
+  const [pricesFrom, setPricesFrom] = useState<Date | null>(new Date());
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -80,7 +86,11 @@ const NewServiceDialogForm = ({ open, onClose }: Props) => {
   const onSubmit = (data: BaseServiceSchemaType) =>
     guard(async () => {
       data.duration_prices.sort((a, b) => a.duration - b.duration);
-      await handleSubmitCreateService(data);
+      const created = await handleSubmitCreateService(
+        { ...data, prices_valid_from: businessIsoDate(pricesFrom) ?? undefined },
+        priceErrorText,
+      );
+      if (!created) return;
       reset(defaultValues);
       onClose();
     });
@@ -91,7 +101,10 @@ const NewServiceDialogForm = ({ open, onClose }: Props) => {
   };
 
   useEffect(() => {
-    if (open) reset(defaultValues);
+    if (open) {
+      reset(defaultValues);
+      setPricesFrom(new Date());
+    }
   }, [open]);
 
   return (
@@ -237,6 +250,18 @@ const NewServiceDialogForm = ({ open, onClose }: Props) => {
                 >
                   {t("addDuration")}
                 </Button>
+              </Grid>
+
+              <Grid size={12} sx={{ mt: 1 }}>
+                <BusinessDatePicker
+                  label={t("newPricesValidFrom")}
+                  value={pricesFrom}
+                  onChange={setPricesFrom}
+                  disableFuture
+                  slotProps={{
+                    textField: { size: "small", fullWidth: true, helperText: t("newPricesValidFromHelp") },
+                  }}
+                />
               </Grid>
             </Grid>
           </DialogContent>

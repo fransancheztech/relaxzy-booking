@@ -57,6 +57,8 @@ const NewVoucherDialog = ({ open, onClose }: Props) => {
         notes: "",
         source: "physical",
         external_reference: "",
+        service_id: "",
+        duration_minutes: undefined,
         // Default expiry: exactly 180 days from the (sale) created_at date. Recomputed
         // reactively in the form when created_at changes, unless the receptionist overrides it.
         expiration_date: addBusinessDays(new Date(), 180)!,

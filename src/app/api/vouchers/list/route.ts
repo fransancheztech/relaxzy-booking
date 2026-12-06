@@ -87,6 +87,7 @@ export async function POST(request: Request) {
         skip: page * limit,
         take: limit,
         orderBy: { [sortField]: sortDir },
+        include: { services_names: { select: { name: true } } },
       }),
       prisma.vouchers.count({ where }),
     ]);
@@ -126,6 +127,8 @@ export async function POST(request: Request) {
         notes: v.notes,
         source: v.source,
         external_reference: v.external_reference,
+        service_name: v.services_names?.name ?? null,
+        duration_minutes: v.duration_minutes,
         buyer_id: v.buyer_id,
         recipient_id: v.recipient_id,
         buyer_name: buyer?.client_name ?? null,

@@ -12,6 +12,8 @@ type VoucherRow = {
   notes: string | null;
   source: string;
   external_reference: string | null;
+  service_name: string | null;
+  duration_minutes: number | null;
   recipient_name: string | null;
   recipient_surname: string | null;
   recipient_phone: string | null;
@@ -49,6 +51,8 @@ export async function GET(request: Request) {
         v.notes,
         v.source,
         v.external_reference,
+        sn.name            AS service_name,
+        v.duration_minutes,
         cr.client_name     AS recipient_name,
         cr.client_surname  AS recipient_surname,
         cr.client_phone    AS recipient_phone,
@@ -60,6 +64,7 @@ export async function GET(request: Request) {
       FROM vouchers v
       LEFT JOIN clients cr ON cr.id = v.recipient_id AND cr.deleted_at IS NULL
       LEFT JOIN clients cb ON cb.id = v.buyer_id     AND cb.deleted_at IS NULL
+      LEFT JOIN services_names sn ON sn.id = v.service_id
       WHERE v.deleted_at IS NULL
         AND COALESCE(v.balance, 0) > 0
         AND (

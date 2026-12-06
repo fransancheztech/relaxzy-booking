@@ -8,7 +8,10 @@ export async function GET(
   try {
     const { id } = await params;
 
-    const voucher = await prisma.vouchers.findFirst({ where: { id, deleted_at: null } });
+    const voucher = await prisma.vouchers.findFirst({
+      where: { id, deleted_at: null },
+      include: { services_names: { select: { name: true } } },
+    });
 
     if (!voucher) {
       return NextResponse.json({ error: "Voucher not found" }, { status: 404 });

@@ -14,6 +14,7 @@ import { CLIENT_CONTACT_TAKEN, CLIENT_NAME_CONFLICT } from "@/types/clientConfli
 import { ContactTakenError, contactTakenBody } from "@/lib/clients/contactCollision";
 import type { ClientConflict, ClientResolution } from "@/types/clientConflict";
 import { businessDdMmYy } from "@/utils/businessTime";
+import { readVoucherTreatment } from "@/lib/vouchers/treatment";
 
 type Body = {
   buyer_name?: string;
@@ -34,6 +35,9 @@ type Body = {
   created_at?: string | Date;
   source?: "physical" | "online";
   external_reference?: string;
+  /** What the voucher was bought for: both or neither (src/lib/vouchers/treatment.ts). */
+  service_id?: string;
+  duration_minutes?: number | string;
   // Per-slot decisions for name conflicts: "buyer", "recipient".
   clientResolutions?: Record<string, ClientResolution>;
 };
@@ -172,6 +176,11 @@ export async function POST(request: Request) {
       );
     }
 
+    const treatment = await readVoucherTreatment(prisma, body);
+    if ("error" in treatment) {
+      return NextResponse.json({ error: treatment.error }, { status: 400 });
+    }
+
     const performedBy = await getCurrentUserId();
 
     const hasRecipientInfo = !!(
@@ -258,6 +267,8 @@ export async function POST(request: Request) {
               source,
               external_reference: externalReference,
               created_at: createdAt,
+              service_id: treatment.service_id,
+              duration_minutes: treatment.duration_minutes,
             },
           });
 
