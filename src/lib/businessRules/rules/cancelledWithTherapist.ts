@@ -7,6 +7,6 @@ export const cancelledWithTherapist: Rule = {
   evaluate(ctx) {
     return ctx.proposed
       .filter((p) => p.status === "cancelled" && p.therapistId)
-      .map((p) => ({ ruleId: this.id, bookingKey: p.key, params: {} }));
+      .map((p) => ({ ruleId: this.id, key: `${this.id}:${p.key}`, bookingKey: p.key, variant: null, params: {}, note: null }));
   },
 };

@@ -116,6 +116,8 @@ export interface StatsTherapistRuleIncident {
   end?: string;
   /** Extended days: the other days over 7 h in the 7 days up to this one. */
   other_days?: string[];
+  /** Runs in a row: the limit that applied that day, in hours (it depends on the day's total). */
+  limit_hours?: number;
 }
 
 /** Breaks of the booking rules guideline (BOOKINGS RULES › scheduling constraints). */
@@ -124,7 +126,7 @@ export interface StatsTherapistRules {
   days_over_limit: StatsTherapistRuleIncident[];
   /** Days with more than 7 h (up to 7 h 30) beyond the 2 allowed in any 7 days. */
   extended_over_allowance: StatsTherapistRuleIncident[];
-  /** Runs of more than 3 h of massages without a 15-minute break. */
+  /** Runs of massages in a row (gaps under 15 min) over that day's limit (src/lib/businessRules). */
   long_chains: StatsTherapistRuleIncident[];
   /** Massages starting after 19:30, the latest allowed start. */
   late_starts: StatsTherapistRuleIncident[];

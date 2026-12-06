@@ -784,15 +784,15 @@
     "thRuleOverLimitHelp": "Días con más de 7h 30min reservadas. Las normas permiten 7h al día. Pasa el ratón por un número para ver los días.",
     "thRuleExtended": "Más de 7h demasiado a menudo",
     "thRuleExtendedHelp": "Días con más de 7h (hasta 7h 30min) por encima de los 2 que las normas permiten en 7 días. Pasa el ratón por un número para ver los días.",
-    "thRuleChain": "Más de 3h seguidas",
-    "thRuleChainHelp": "Masajes seguidos durante más de 3h sin un descanso de al menos 15 minutos. Pasa el ratón por un número para ver cuándo.",
+    "thRuleChain": "Sobre el límite seguido",
+    "thRuleChainHelp": "Masajes seguidos (con menos de 15 minutos entre ellos) durante más del límite de ese día: desde el 06/12/2026, 3h con 7h o más reservadas, 3h 30min con más de 4h y menos de 7h, y 4h con 4h o menos; antes, 3h. Pasa el ratón por un número para ver cuándo.",
     "thRuleLate": "Empieza después de las 19:30",
     "thRuleLateHelp": "Masajes que empiezan después de las 19:30, el último inicio que permiten las normas. Pasa el ratón por un número para ver cuándo.",
     "thStaffingStreak": "Racha más larga con todas las terapeutas que trabajan por encima de 6h: {days, plural, one {# día} other {# días}}, hasta el {date}. Las normas piden avisar a Chalida o Fran al llegar a 7 días.",
     "thStaffingNone": "Ningún día de este periodo tuvo a todas las terapeutas que trabajan por encima de 6h.",
     "thIncidentOverLimit": "{date}: {hours} reservadas. El límite es 7h (7h 30min en 2 días de cada 7).",
     "thIncidentExtended": "{date}: {hours} reservadas, y también más de 7h el {others}. Solo se permiten 2 días así de cada 7.",
-    "thIncidentChain": "{date}: de {start} a {end}, {hours} seguidas sin un descanso de 15 minutos.",
+    "thIncidentChain": "{date}: de {start} a {end}, {hours} seguidas (límite ese día: {limit}).",
     "thIncidentLate": "{date}: un masaje empezó a las {start} (último inicio permitido: 19:30).",
     "thIncidentMore": "y {count} más"
   },
@@ -1562,6 +1562,43 @@
   "BusinessRules": {
     "therapistOverlap": "{therapist} ya tiene una reserva de {start} a {end}{client, select, none {} other { ({client})}}. Cambia la hora o la terapeuta.",
     "therapistOverlapSameSave": "{therapist} está elegida para dos personas de esta reserva a la misma hora. Elige otra terapeuta para una de ellas.",
-    "cancelledWithTherapist": "Una reserva cancelada no puede tener terapeuta asignada. Pon «{therapist}» en «{none}» y después cancela la reserva."
+    "cancelledWithTherapist": "Una reserva cancelada no puede tener terapeuta asignada. Pon «{therapist}» en «{none}» y después cancela la reserva.",
+    "warningsTitle": "{count, plural, one {Esta reserva se salta una norma} other {Esta reserva se salta # normas}}",
+    "warningsIntro": "Las normas de reservas (pauta BOOKINGS RULES) dicen esto sobre lo que vas a guardar:",
+    "warningsNote": "Si continúas, se añadirá esta nota a la reserva:",
+    "warningsQuestion": "¿Guardar igualmente?",
+    "warningsGoBack": "Volver",
+    "warningsProceed": "Guardar igualmente",
+    "warningsProceedWithNotes": "Guardar y añadir las notas",
+    "warning": {
+      "inARow": {
+        "extended": "{therapist} trabajaría {hours} seguidas ({from}–{to}); con {dayHours} reservadas hoy, su límite es {limit}. La pauta permite un bloque extendido: hasta 30 min más, una vez al día, con un hueco de 30 min antes o después. Hoy aún no se ha usado. Solo si ninguna otra terapeuta ni otra hora es posible.",
+        "shorterGap": "{therapist} trabajaría {hours} seguidas ({from}–{to}); con {dayHours} reservadas hoy, su límite es {limit}. La pauta permite reducir el hueco de 15 a 10 min (como mucho 2 veces al día; quedan {gapsLeft} hoy), y así ningún bloque pasa del límite. Solo si ninguna otra terapeuta ni otra hora es posible.",
+        "over": "{therapist} trabajaría {hours} seguidas ({from}–{to}); con {dayHours} reservadas hoy, su límite es {limit}, y ninguna excepción de la pauta lo cubre. Si hay dudas, pregunta a Chalida o a Fran."
+      },
+      "dailyLimit": {
+        "extended": "{therapist} tendría {hours} reservadas hoy. El límite es 7 h; se permiten 7 h 30 dos días de cada siete (en los 6 días anteriores lleva {used}).",
+        "over": "{therapist} tendría {hours} reservadas hoy, por encima de lo permitido (7 h; 7 h 30 como mucho dos días de cada siete)."
+      },
+      "workingHours": {
+        "early": "Esta reserva va de {start} a {end}: empieza antes de las 11:00.",
+        "lateStart": "Esta reserva va de {start} a {end}: empieza después de las 19:30, la última hora de inicio.",
+        "lateEnd": "Esta reserva va de {start} a {end}: termina después de las 20:00."
+      },
+      "mealBreak": {
+        "none": "{therapist} no tendría ningún hueco de 30 min para comer entre las 12:30 y las 15:00. Es la norma más importante de la pauta.",
+        "outsidePreferred": "{therapist} solo tendría hueco para comer fuera de las 13:00–14:30 (se permite entre las 12:30 y las 15:00 si hace falta)."
+      },
+      "requestedTherapist": {
+        "changed": "El cliente pidió a {from}. Cambiarla por {to} va en contra de su petición.",
+        "removed": "El cliente pidió a {from}. Quitarla de la reserva va en contra de su petición."
+      },
+      "beds": {
+        "default": "Habría {count} masajes a la vez a las {at}, y el centro tiene {beds} camillas."
+      }
+    },
+    "hintDayHours": "{hours} hoy",
+    "hintBusy": "ocupada",
+    "hintWarnings": "{count, plural, one {Elegirla daría un aviso} other {Elegirla daría # avisos}}"
   }
 }

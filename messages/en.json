@@ -784,15 +784,15 @@
     "thRuleOverLimitHelp": "Days with more than 7h 30min booked. The rules allow 7h a day. Hover over a number to see the days.",
     "thRuleExtended": "Over 7h too often",
     "thRuleExtendedHelp": "Days with more than 7h (up to 7h 30min) beyond the 2 the rules allow in any 7 days. Hover over a number to see the days.",
-    "thRuleChain": "Over 3h in a row",
-    "thRuleChainHelp": "Runs of massages longer than 3h without a break of at least 15 minutes. Hover over a number to see when.",
+    "thRuleChain": "Over the in-a-row limit",
+    "thRuleChainHelp": "Massages in a row (less than 15 minutes between them) for longer than that day's limit: from 06/12/2026, 3h with 7h or more booked, 3h 30min with more than 4h and less than 7h, and 4h with 4h or less; before that, 3h. Hover over a number to see when.",
     "thRuleLate": "Start after 19:30",
     "thRuleLateHelp": "Massages starting after 19:30, the latest start the rules allow. Hover over a number to see when.",
     "thStaffingStreak": "Longest run with every working therapist over 6h: {days, plural, one {# day} other {# days}}, to {date}. The rules ask to tell Chalida or Fran when it reaches 7 days.",
     "thStaffingNone": "No day in this period had every working therapist over 6h.",
     "thIncidentOverLimit": "{date}: {hours} booked. The limit is 7h (7h 30min on 2 days in any 7).",
     "thIncidentExtended": "{date}: {hours} booked, also over 7h on {others}. Only 2 such days are allowed in any 7.",
-    "thIncidentChain": "{date}: {start}–{end}, {hours} in a row without a 15-minute break.",
+    "thIncidentChain": "{date}: {start}–{end}, {hours} in a row (limit that day: {limit}).",
     "thIncidentLate": "{date}: a massage started at {start} (latest start: 19:30).",
     "thIncidentMore": "and {count} more"
   },
@@ -1562,6 +1562,43 @@
   "BusinessRules": {
     "therapistOverlap": "{therapist} already has a booking from {start} to {end}{client, select, none {} other { ({client})}}. Change the time or the therapist.",
     "therapistOverlapSameSave": "{therapist} is chosen for two people of this booking at the same time. Choose another therapist for one of them.",
-    "cancelledWithTherapist": "A cancelled booking can't have a therapist assigned. Set “{therapist}” to “{none}”, then cancel the booking."
+    "cancelledWithTherapist": "A cancelled booking can't have a therapist assigned. Set “{therapist}” to “{none}”, then cancel the booking.",
+    "warningsTitle": "{count, plural, one {This booking breaks a rule} other {This booking breaks # rules}}",
+    "warningsIntro": "The booking rules (BOOKINGS RULES guideline) say this about what you're saving:",
+    "warningsNote": "If you continue, this note will be added to the booking:",
+    "warningsQuestion": "Save anyway?",
+    "warningsGoBack": "Go back",
+    "warningsProceed": "Save anyway",
+    "warningsProceedWithNotes": "Save and add the notes",
+    "warning": {
+      "inARow": {
+        "extended": "{therapist} would work {hours} in a row ({from}–{to}); with {dayHours} booked today, her limit is {limit}. The guideline allows an extended block: up to 30 min over, once a day, with a 30-min gap before or after. Not used yet today. Only if no other therapist or time is possible.",
+        "shorterGap": "{therapist} would work {hours} in a row ({from}–{to}); with {dayHours} booked today, her limit is {limit}. The guideline allows a 10-min gap instead of 15 (at most twice a day; {gapsLeft} left today), and with it no block goes over the limit. Only if no other therapist or time is possible.",
+        "over": "{therapist} would work {hours} in a row ({from}–{to}); with {dayHours} booked today, her limit is {limit}, and no exception in the guideline covers it. If in doubt, ask Chalida or Fran."
+      },
+      "dailyLimit": {
+        "extended": "{therapist} would have {hours} booked today. The limit is 7 h; 7 h 30 is allowed on two days in any seven ({used} in the 6 days before).",
+        "over": "{therapist} would have {hours} booked today, over what's allowed (7 h; 7 h 30 on at most two days in any seven)."
+      },
+      "workingHours": {
+        "early": "This booking runs {start}–{end}: it starts before 11:00.",
+        "lateStart": "This booking runs {start}–{end}: it starts after 19:30, the latest start.",
+        "lateEnd": "This booking runs {start}–{end}: it ends after 20:00."
+      },
+      "mealBreak": {
+        "none": "{therapist} would have no 30-min gap to eat between 12:30 and 15:00. It's the guideline's top-priority rule.",
+        "outsidePreferred": "{therapist}'s only gap to eat would be outside 13:00–14:30 (12:30–15:00 is allowed if needed)."
+      },
+      "requestedTherapist": {
+        "changed": "The client asked for {from}. Changing her to {to} goes against the client's request.",
+        "removed": "The client asked for {from}. Removing her from the booking goes against the client's request."
+      },
+      "beds": {
+        "default": "There would be {count} massages at the same time at {at}, and the shop has {beds} beds."
+      }
+    },
+    "hintDayHours": "{hours} today",
+    "hintBusy": "busy",
+    "hintWarnings": "{count, plural, one {Choosing her raises a warning} other {Choosing her raises # warnings}}"
   }
 }

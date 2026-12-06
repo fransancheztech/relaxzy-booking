@@ -1,6 +1,8 @@
 import { useCallback } from "react";
 import { useTranslations } from "next-intl";
-import type { BlockedBody } from "@/lib/businessRules/types";
+import type { BlockedBody, Finding } from "@/lib/businessRules/types";
+
+const text = (v: unknown) => (v == null ? "" : String(v));
 
 /**
  * Turns a business-rule answer from the API (see src/lib/businessRules) into a message in the user's
@@ -14,11 +16,10 @@ export function useBusinessRuleText() {
     const b = body as Partial<BlockedBody> | null;
     if (!b || typeof b.error !== "string" || !b.ruleId) return null;
     const p = b.params ?? {};
-    const text = (v: unknown) => (v == null ? "" : String(v));
 
     switch (b.ruleId) {
       case "therapistOverlap":
-        return p.sameSave
+        return b.variant === "sameSave"
           ? t("therapistOverlapSameSave", { therapist: text(p.therapist) })
           : t("therapistOverlap", {
               therapist: text(p.therapist),
@@ -33,4 +34,15 @@ export function useBusinessRuleText() {
         return null;
     }
   }, [t, tCommon]);
+}
+
+/** The message of one business-rule warning, in the user's language (rule and case from the finding). */
+export function useBusinessRuleWarningText() {
+  const t = useTranslations("BusinessRules");
+
+  return useCallback((w: Finding): string => {
+    const values = Object.fromEntries(Object.entries(w.params).map(([k, v]) => [k, text(v)]));
+    const key = w.variant ? `warning.${w.ruleId}.${w.variant}` : `warning.${w.ruleId}.default`;
+    return t.has(key) ? t(key, values) : w.note ?? w.code;
+  }, [t]);
 }

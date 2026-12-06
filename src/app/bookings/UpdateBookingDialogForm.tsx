@@ -29,6 +29,8 @@ import PayBookingDialog from "./PayBookingDialogForm";
 import ManagePaymentsDialog from "@/components/ManagePaymentsDialog";
 import { useTranslations } from "next-intl";
 import { useBusinessRuleText } from "@/hooks/useBusinessRuleText";
+import BusinessRuleWarningsDialog from "@/components/BusinessRuleWarningsDialog";
+import type { Finding } from "@/lib/businessRules/types";
 import { toast } from "react-toastify";
 import { formatMoney } from "@/utils/formatMoney";
 import { useRole } from "@/hooks/useRole";
@@ -207,7 +209,17 @@ const UpdateBookingDialogForm = ({ open, onClose, bookingId, readOnly = false }:
   const [conflicts, setConflicts] = useState<ClientConflict[]>([]);
   const [pendingData, setPendingData] = useState<BookingUpdateSchemaType | null>(null);
 
-  const submit = async (data: BookingUpdateSchemaType, clientResolution?: ClientResolution) => {
+  // Business-rule warnings (src/lib/businessRules) held until she confirms; the keys she accepted
+  // go with every later attempt of the same save (e.g. after resolving a name conflict).
+  const [ruleWarnings, setRuleWarnings] = useState<Finding[]>([]);
+  const [pendingRules, setPendingRules] = useState<{ data: BookingUpdateSchemaType; resolution?: ClientResolution } | null>(null);
+  const [acceptedWarnings, setAcceptedWarnings] = useState<string[]>([]);
+
+  const submit = async (
+    data: BookingUpdateSchemaType,
+    clientResolution?: ClientResolution,
+    accepted: string[] = acceptedWarnings,
+  ) => {
     if (!bookingId) return;
 
     const normalizedData = {
@@ -219,15 +231,22 @@ const UpdateBookingDialogForm = ({ open, onClose, bookingId, readOnly = false }:
       { ...normalizedData, id: bookingId },
       clientResolution,
       ruleText,
+      accepted,
     );
 
     if (result.status === "ok") {
       setConflicts([]);
       setPendingData(null);
+      setAcceptedWarnings([]);
       methods.reset();
       reloadPaymentsSummary();
       broadcastBookingChange();
       onClose();
+      return;
+    }
+    if (result.status === "warnings") {
+      setPendingRules({ data, resolution: clientResolution });
+      setRuleWarnings(result.warnings);
       return;
     }
     if (result.status === "conflict") {
@@ -252,7 +271,19 @@ const UpdateBookingDialogForm = ({ open, onClose, bookingId, readOnly = false }:
 
   const onSubmit = (data: BookingUpdateSchemaType) => {
     if (viewOnly) return; // never persist from a read-only context
-    return guard(() => submit(data));
+    // A new save starts with no warnings accepted.
+    setAcceptedWarnings([]);
+    return guard(() => submit(data, undefined, []));
+  };
+
+  // She read the warnings and goes ahead: save again with their keys, so their notes are added.
+  const onAcceptWarnings = () => {
+    const keys = ruleWarnings.map((w) => w.key);
+    const pending = pendingRules;
+    setAcceptedWarnings(keys);
+    setRuleWarnings([]);
+    setPendingRules(null);
+    return guard(() => (pending ? submit(pending.data, pending.resolution, keys) : Promise.resolve()));
   };
 
   // Edit only ever resolves the primary client.
@@ -262,6 +293,9 @@ const UpdateBookingDialogForm = ({ open, onClose, bookingId, readOnly = false }:
   const onCancel = () => {
     setConflicts([]);
     setPendingData(null);
+    setRuleWarnings([]);
+    setPendingRules(null);
+    setAcceptedWarnings([]);
     methods.reset();
     onClose();
   };
@@ -408,6 +442,13 @@ const UpdateBookingDialogForm = ({ open, onClose, bookingId, readOnly = false }:
         submitting={submitting}
         onCancel={() => setConflicts([])}
         onResolve={onResolveConflict}
+      />
+
+      <BusinessRuleWarningsDialog
+        warnings={ruleWarnings}
+        submitting={submitting}
+        onGoBack={() => { setRuleWarnings([]); setPendingRules(null); }}
+        onProceed={onAcceptWarnings}
       />
     </>
   );

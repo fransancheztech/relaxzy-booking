@@ -3,15 +3,16 @@ import { prisma } from "@/lib/prisma";
 import { BUSINESS_TIMEZONE } from "@/constants";
 import { therapistDisplayName } from "@/utils/therapistName";
 import type { StatsTherapistRow, StatsTherapists } from "@/types/stats";
+import { DAILY_LIMIT, IN_A_ROW_GAP, TEAM_OVERLOAD, WORKING_HOURS, inARowLimit } from "@/lib/businessRules/config";
+import { blocks } from "@/lib/businessRules/calc/day";
 
-// The booking rules guideline (BOOKINGS RULES › SCHEDULING CONSTRAINTS), in minutes.
-const DAY_LIMIT = 7 * 60; // maximum booked hours a day…
-const DAY_EXTENDED_LIMIT = 7.5 * 60; // …or up to 7 h 30…
-const EXTENDED_DAYS_ALLOWED = 2; // …on at most 2 days in any 7.
-const CHAIN_LIMIT = 3 * 60; // maximum booked hours in a row,
-const BREAK_MIN = 15; // then a 15-minute break.
-const LATEST_START = 19 * 60 + 30; // the last massage starts at 19:30 at the latest.
-const SIX_HOURS = 6 * 60; // 7 days in a row with every therapist over 6 h: tell Chalida or Fran.
+// The booking rules guideline (BOOKINGS RULES › SCHEDULING CONSTRAINTS) comes from the central
+// business-rules module, so Stats and the booking warnings always apply the same numbers.
+const DAY_LIMIT = DAILY_LIMIT.normal; // maximum booked hours a day…
+const DAY_EXTENDED_LIMIT = DAILY_LIMIT.extended; // …or up to 7 h 30…
+const EXTENDED_DAYS_ALLOWED = DAILY_LIMIT.extendedDaysAllowed; // …on at most 2 days in any 7.
+const LATEST_START = WORKING_HOURS.latestStart; // the last massage starts at 19:30 at the latest.
+const SIX_HOURS = TEAM_OVERLOAD.minutes; // 7 days in a row with every therapist over 6 h: tell Chalida or Fran.
 const BIG_GAP = 2 * 60; // a day whose busiest and least busy therapist are 2 h or more apart.
 const COLOR_SLOTS = 8; // the chart palette's categorical slots
 
@@ -43,21 +44,15 @@ function unionMinutes(intervals: Interval[]): number {
   return cur ? total + cur.end - cur.start : total;
 }
 
-/** Runs of massages longer than 3 h with no gap of at least 15 minutes between them. */
-function longChains(intervals: Interval[]): Interval[] {
-  const sorted = [...intervals].sort((a, b) => a.start - b.start);
-  const chains: Interval[] = [];
-  let chain: Interval | null = null;
-  const close = () => { if (chain && chain.end - chain.start > CHAIN_LIMIT) chains.push(chain); };
-  for (const iv of sorted) {
-    if (chain && iv.start - chain.end < BREAK_MIN) chain.end = Math.max(chain.end, iv.end);
-    else {
-      close();
-      chain = { ...iv };
-    }
-  }
-  close();
-  return chains;
+/**
+ * Runs of massages in a row (gaps under 15 minutes) longer than that day's limit, which depends on
+ * the day's total and on the version of the rule in force that day (see the business-rules config).
+ */
+function longChains(dayKey: string, intervals: Interval[], dayMinutes: number): (Interval & { limit: number })[] {
+  const limit = inARowLimit(dayKey, dayMinutes);
+  return blocks(intervals, IN_A_ROW_GAP)
+    .filter((b) => b.end - b.start > limit)
+    .map((b) => ({ ...b, limit }));
 }
 
 /** Minutes after midnight as HH:mm. */
@@ -202,12 +197,13 @@ export async function computeTherapistStats(from: Date, to: Date, bucket: DateBu
           });
         }
       }
-      for (const chain of longChains(day.intervals)) {
+      for (const chain of longChains(dayKey, day.intervals, minutes)) {
         row.rules.long_chains.push({
           day: dayKey,
           hours: (chain.end - chain.start) / 60,
           start: clock(chain.start),
           end: clock(chain.end),
+          limit_hours: chain.limit / 60,
         });
       }
 

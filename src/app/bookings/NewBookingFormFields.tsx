@@ -48,6 +48,8 @@ import BookingClientSection from "./BookingClientSection";
 import CompanionClientFields from "./CompanionClientFields";
 import MethodAmountField from "@/components/payments/MethodAmountField";
 import { useTherapists } from "@/hooks/useTherapists";
+import { useTherapistHints } from "@/hooks/useTherapistHints";
+import TherapistMenuLabel from "@/components/TherapistMenuLabel";
 import { useServiceLookups } from "@/hooks/useServiceLookups";
 import VoucherPickerField from "./VoucherPickerField";
 
@@ -260,6 +262,9 @@ const CompanionRow = ({
       `companions.${index}.same_as_primary`,
     ],
   });
+  // Companions start with the primary booking: hours and rule hints for each therapist.
+  const sharedStart = useWatch({ control, name: "start_time" });
+  const companionHints = useTherapistHints(sharedStart, companionDuration);
 
   // Autofill price when service + duration set and price is empty
   useEffect(() => {
@@ -323,10 +328,15 @@ const CompanionRow = ({
           render={({ field }) => (
             <FormControl size="small" sx={{ flex: 1.2 }}>
               <InputLabel>{tCommon("therapist")}</InputLabel>
-              <Select {...field} value={field.value ?? ""} label={tCommon("therapist")}>
+              <Select
+                {...field}
+                value={field.value ?? ""}
+                label={tCommon("therapist")}
+                renderValue={(v) => therapists.find((t) => t.id === v)?.full_name ?? ""}
+              >
                 <MenuItem value=""><em>{tCommon("none")}</em></MenuItem>
                 {therapists.map((t) => (
-                  <MenuItem key={t.id} value={t.id}>{t.full_name}</MenuItem>
+                  <MenuItem key={t.id} value={t.id}><TherapistMenuLabel name={t.full_name} hint={companionHints[t.id]} /></MenuItem>
                 ))}
               </Select>
             </FormControl>
@@ -479,6 +489,9 @@ const NewBookingFormFields = () => {
   });
 
   const therapists = useTherapists();
+  // Each therapist's hours that day and the rule hints (src/lib/businessRules) for this time.
+  const primaryStart = useWatch({ control, name: "start_time" });
+  const primaryHints = useTherapistHints(primaryStart, primaryDuration);
   const { availableServices, availableDurations, availablePrices, lookupPrice, lookupDuration } = useServiceLookups();
 
   const serviceOptions = availableServices.length > 0 ? availableServices : BOOKING_DEFAULT_SERVICES;
@@ -568,10 +581,15 @@ const NewBookingFormFields = () => {
             render={({ field }) => (
               <FormControl fullWidth size="small">
                 <InputLabel>{tCommon("therapist")}</InputLabel>
-                <Select {...field} value={field.value ?? ""} label={tCommon("therapist")}>
+                <Select
+                  {...field}
+                  value={field.value ?? ""}
+                  label={tCommon("therapist")}
+                  renderValue={(v) => therapists.find((t) => t.id === v)?.full_name ?? ""}
+                >
                   <MenuItem value=""><em>{tCommon("none")}</em></MenuItem>
                   {therapists.map((t) => (
-                    <MenuItem key={t.id} value={t.id}>{t.full_name}</MenuItem>
+                    <MenuItem key={t.id} value={t.id}><TherapistMenuLabel name={t.full_name} hint={primaryHints[t.id]} /></MenuItem>
                   ))}
                 </Select>
               </FormControl>

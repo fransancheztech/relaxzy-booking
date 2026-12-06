@@ -12,8 +12,8 @@ import { CLIENT_CONTACT_TAKEN, CLIENT_NAME_CONFLICT } from "@/types/clientConfli
 import { ContactTakenError, contactTakenBody } from "@/lib/clients/contactCollision";
 import type { ClientConflict, ClientResolution } from "@/types/clientConflict";
 import { getCurrentUserId } from "@/lib/auth/getCurrentUserId";
-import { checkBookingRules } from "@/lib/businessRules/server";
-import { BusinessRuleBlockedError } from "@/lib/businessRules/evaluate";
+import { acceptedKeys, checkBookingRules } from "@/lib/businessRules/server";
+import { BusinessRuleBlockedError, BusinessRuleWarningsError, withNotes } from "@/lib/businessRules/evaluate";
 
 type CompanionInput = {
   service_name?: string;
@@ -47,6 +47,8 @@ type Body = {
   client_picked_id?: string;
   // Per-slot decisions for name conflicts: "primary", "companion-0", …
   clientResolutions?: Record<string, ClientResolution>;
+  /** Keys of the business-rule warnings the receptionist accepted (src/lib/businessRules). */
+  acceptedWarnings?: string[];
 };
 
 const normalize = (v?: string) =>
@@ -189,7 +191,7 @@ export async function POST(request: Request) {
 
       // Business rules (src/lib/businessRules) before anything is written: a blocked save leaves
       // nothing behind, and there's no point resolving client names for a booking that can't be saved.
-      await checkBookingRules(tx, "createBooking", [
+      const ruleNotes = await checkBookingRules(tx, "createBooking", [
         {
           key: "primary",
           id: null,
@@ -198,6 +200,7 @@ export async function POST(request: Request) {
           end,
           status: "confirmed",
           clientName: [body.client_name, body.client_surname].filter((s) => s?.trim()).join(" ") || null,
+          therapistRequested: !!body.therapist_requested,
         },
         ...companions.map((c, i) => ({
           key: `companion-${i}`,
@@ -208,7 +211,7 @@ export async function POST(request: Request) {
           status: "confirmed",
           clientName: [c.client_name, c.client_surname].filter((s) => s?.trim()).join(" ") || null,
         })),
-      ]);
+      ], { accepted: acceptedKeys(body.acceptedWarnings) });
 
       // Phase 1 — detect conflicts (primary + companions with their own client)
       const conflicts: ClientConflict[] = [];
@@ -245,7 +248,9 @@ export async function POST(request: Request) {
           therapist_requested: !!body.therapist_requested,
           start_time: start,
           end_time: end,
-          notes: normalize(body.notes),
+          // Notes of the warnings she accepted are added to the booking (BOOKINGS RULES: every
+          // exception is recorded in the booking notes).
+          notes: withNotes(normalize(body.notes), ruleNotes["primary"]),
           price,
           status: "confirmed",
           booking_group_id: groupId,
@@ -280,7 +285,7 @@ export async function POST(request: Request) {
               therapist_id: c.therapist_id?.trim() || null,
               start_time: start,
               end_time: companionEnd,
-              notes: normalize(c.notes),
+              notes: withNotes(normalize(c.notes), ruleNotes[`companion-${i}`]),
               price: companionPrice,
               status: "confirmed",
               booking_group_id: groupId,
@@ -294,7 +299,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ booking, companionBookings });
   } catch (err) {
-    if (err instanceof BusinessRuleBlockedError) {
+    if (err instanceof BusinessRuleBlockedError || err instanceof BusinessRuleWarningsError) {
       return NextResponse.json(err.body, { status: err.httpStatus });
     }
     if (err instanceof ContactTakenError) {

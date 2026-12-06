@@ -13,8 +13,8 @@ import { ContactTakenError, contactTakenBody } from "@/lib/clients/contactCollis
 import type { ClientResolution } from "@/types/clientConflict";
 import { therapistDisplayName } from "@/utils/therapistName";
 import { getCurrentUserId } from "@/lib/auth/getCurrentUserId";
-import { checkBookingRules } from "@/lib/businessRules/server";
-import { BusinessRuleBlockedError } from "@/lib/businessRules/evaluate";
+import { acceptedKeys, checkBookingRules } from "@/lib/businessRules/server";
+import { BusinessRuleBlockedError, BusinessRuleWarningsError, withNotes } from "@/lib/businessRules/evaluate";
 
 type Body = {
   client_name?: string;
@@ -32,6 +32,8 @@ type Body = {
   /** The booking's current client, or the one picked from the suggestions dropdown. */
   client_picked_id?: string;
   clientResolution?: ClientResolution;
+  /** Keys of the business-rule warnings the receptionist accepted (src/lib/businessRules). */
+  acceptedWarnings?: string[];
 };
 
 /* ======================================================
@@ -237,10 +239,45 @@ export async function PUT(
       const currentBooking = await tx.bookings.findUnique({
         where: { id, deleted_at: null },
         select: {
-          status: true, start_time: true, end_time: true, therapist_id: true,
+          status: true, start_time: true, end_time: true, therapist_id: true, therapist_requested: true, notes: true,
           clients: { select: { client_name: true, client_surname: true } },
         },
       });
+
+      // Business rules (src/lib/businessRules) on the booking as it will be after this save, before
+      // anything is written: fields not sent keep their current value. A therapist can't have two
+      // bookings at once and a cancelled booking can't keep a therapist (blocks); the schedule rules
+      // warn, and the notes of the warnings she accepted are added to the booking's notes. A missing
+      // booking is left to the update below, which answers 404.
+      if (currentBooking?.start_time && currentBooking.end_time) {
+        const clientName = [currentBooking.clients?.client_name, currentBooking.clients?.client_surname]
+          .filter(Boolean).join(" ") || null;
+        const before = {
+          key: id,
+          id,
+          therapistId: currentBooking.therapist_id,
+          start: currentBooking.start_time,
+          end: currentBooking.end_time,
+          status: currentBooking.status,
+          clientName,
+          therapistRequested: currentBooking.therapist_requested,
+        };
+        const after = {
+          ...before,
+          therapistId: "therapist_id" in bookingData ? bookingData.therapist_id : before.therapistId,
+          start: bookingData.start_time ? new Date(bookingData.start_time) : before.start,
+          end: bookingData.end_time ? new Date(bookingData.end_time) : before.end,
+          status: bookingData.status ?? before.status,
+          therapistRequested: "therapist_requested" in bookingData ? !!bookingData.therapist_requested : before.therapistRequested,
+        };
+        const ruleNotes = await checkBookingRules(tx, "editBooking", [after], {
+          originals: [before],
+          accepted: acceptedKeys(body.acceptedWarnings),
+        });
+        if (ruleNotes[id]?.length) {
+          bookingData.notes = withNotes("notes" in bookingData ? bookingData.notes : currentBooking.notes, ruleNotes[id]);
+        }
+      }
 
       /* -----------------------------
        Resolve service_id
@@ -275,27 +312,6 @@ export async function PUT(
         });
       }
 
-      // Business rules (src/lib/businessRules) on the booking as it will be after this save:
-      // fields not sent keep their current value. Among them, a therapist can't have two bookings at
-      // once, and a cancelled booking can't keep a therapist. A missing booking is left to the
-      // update below, which answers 404.
-      if (currentBooking) {
-        const start = bookingData.start_time ? new Date(bookingData.start_time) : currentBooking.start_time;
-        const end = bookingData.end_time ? new Date(bookingData.end_time) : currentBooking.end_time;
-        if (start && end) {
-          await checkBookingRules(tx, "editBooking", [{
-            key: id,
-            id,
-            therapistId: "therapist_id" in bookingData ? bookingData.therapist_id : currentBooking.therapist_id,
-            start,
-            end,
-            status: bookingData.status ?? currentBooking.status,
-            clientName: [currentBooking.clients?.client_name, currentBooking.clients?.client_surname]
-              .filter(Boolean).join(" ") || null,
-          }]);
-        }
-      }
-
       // BOOKING UPDATE
       if (resolvedServiceId) bookingData.service_id = resolvedServiceId;
       if (clientId) bookingData.client_id = clientId;
@@ -314,7 +330,7 @@ export async function PUT(
 
     return NextResponse.json(updated, { status: 200 });
   } catch (error: any) {
-    if (error instanceof BusinessRuleBlockedError) {
+    if (error instanceof BusinessRuleBlockedError || error instanceof BusinessRuleWarningsError) {
       return NextResponse.json(error.body, { status: error.httpStatus });
     }
     if (error instanceof ContactTakenError) {

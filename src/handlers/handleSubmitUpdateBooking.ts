@@ -6,12 +6,15 @@ import {
   type BookingSubmitResult,
   type ClientResolution,
 } from "@/types/clientConflict";
+import { WARNINGS_CODE } from "@/lib/businessRules/types";
 
 const handleSubmitUpdateBooking = async (
   data: BookingUpdateSchemaType & { id: string },
   clientResolution?: ClientResolution,
   /** Turns a known error answer from the route into the receptionist's language (null if unknown). */
   errorText?: (body: unknown) => string | null,
+  /** Keys of the business-rule warnings the receptionist accepted. */
+  acceptedWarnings?: string[],
 ): Promise<BookingSubmitResult> => {
   try {
     const start = new Date(data.start_time!);
@@ -27,13 +30,17 @@ const handleSubmitUpdateBooking = async (
         end_time: end,
         updated_at: new Date(),
         clientResolution,
+        acceptedWarnings,
       }),
     });
 
     const result = await res.json();
 
     if (!res.ok) {
-      // Name conflicts and contact collisions are handled by the caller (dialog).
+      // Name conflicts, contact collisions and business-rule warnings are handled by the caller (dialog).
+      if (res.status === 409 && result?.error === WARNINGS_CODE) {
+        return { status: "warnings", warnings: result.warnings ?? [] };
+      }
       if (res.status === 409 && result?.error === CLIENT_NAME_CONFLICT) {
         return { status: "conflict", conflicts: result.conflicts ?? [] };
       }

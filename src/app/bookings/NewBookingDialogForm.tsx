@@ -22,6 +22,8 @@ import { roundToNearestMinutes } from "date-fns";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useBusinessRuleText } from "@/hooks/useBusinessRuleText";
+import BusinessRuleWarningsDialog from "@/components/BusinessRuleWarningsDialog";
+import type { Finding } from "@/lib/businessRules/types";
 import { toast } from "react-toastify";
 import { useSubmitGuard } from "@/hooks/useSubmitGuard";
 import type { ClientConflict, ClientResolution } from "@/types/clientConflict";
@@ -79,9 +81,16 @@ const NewBookingDialogForm = ({ open, onClose, defaultStart, defaultTherapistId 
   const [conflicts, setConflicts] = useState<ClientConflict[]>([]);
   const [pendingData, setPendingData] = useState<BookingSchemaType | null>(null);
 
+  // Business-rule warnings (src/lib/businessRules) held until she confirms; the keys she accepted
+  // go with every later attempt of the same save (e.g. after resolving a name conflict).
+  const [ruleWarnings, setRuleWarnings] = useState<Finding[]>([]);
+  const [pendingRules, setPendingRules] = useState<{ data: BookingSchemaType; resolutions?: Record<string, ClientResolution> } | null>(null);
+  const [acceptedWarnings, setAcceptedWarnings] = useState<string[]>([]);
+
   const submit = async (
     data: BookingSchemaType,
     clientResolutions?: Record<string, ClientResolution>,
+    accepted: string[] = acceptedWarnings,
   ) => {
     const normalizedData = {
       ...data,
@@ -92,13 +101,20 @@ const NewBookingDialogForm = ({ open, onClose, defaultStart, defaultTherapistId 
       clientResolutions,
       reportPaymentError,
       ruleText,
+      accepted,
     );
 
     if (result.status === "ok") {
       setConflicts([]);
       setPendingData(null);
+      setAcceptedWarnings([]);
       methods.reset();
       onClose();
+      return;
+    }
+    if (result.status === "warnings") {
+      setPendingRules({ data, resolutions: clientResolutions });
+      setRuleWarnings(result.warnings);
       return;
     }
     if (result.status === "conflict") {
@@ -142,15 +158,28 @@ const NewBookingDialogForm = ({ open, onClose, defaultStart, defaultTherapistId 
           return;
         }
       }
-      await submit(data);
+      // A new save starts with no warnings accepted.
+      setAcceptedWarnings([]);
+      await submit(data, undefined, []);
     });
+
+  // She read the warnings and goes ahead: save again with their keys, so their notes are added.
+  const onAcceptWarnings = () => {
+    const keys = ruleWarnings.map((w) => w.key);
+    const pending = pendingRules;
+    setAcceptedWarnings(keys);
+    setRuleWarnings([]);
+    setPendingRules(null);
+    return guard(() => (pending ? submit(pending.data, pending.resolutions, keys) : Promise.resolve()));
+  };
 
   const confirmVoucherUse = () =>
     guard(async () => {
       const data = pendingVoucherUse;
       setVoucherWarnings([]);
       setPendingVoucherUse(null);
-      if (data) await submit(data);
+      setAcceptedWarnings([]);
+      if (data) await submit(data, undefined, []);
     });
 
   const onResolveConflict = (resolutions: Record<string, ClientResolution>) =>
@@ -159,6 +188,9 @@ const NewBookingDialogForm = ({ open, onClose, defaultStart, defaultTherapistId 
   const onCancel = () => {
     setConflicts([]);
     setPendingData(null);
+    setRuleWarnings([]);
+    setPendingRules(null);
+    setAcceptedWarnings([]);
     methods.reset(defaultValues);
     onClose();
   };
@@ -219,6 +251,13 @@ const NewBookingDialogForm = ({ open, onClose, defaultStart, defaultTherapistId 
         submitting={submitting}
         onCancel={() => setConflicts([])}
         onResolve={onResolveConflict}
+      />
+
+      <BusinessRuleWarningsDialog
+        warnings={ruleWarnings}
+        submitting={submitting}
+        onGoBack={() => { setRuleWarnings([]); setPendingRules(null); }}
+        onProceed={onAcceptWarnings}
       />
     </Dialog>
   );

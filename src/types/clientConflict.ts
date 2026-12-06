@@ -5,6 +5,8 @@
 // "use_existing" / "update_existing" answer a contact conflict (the phone/email belongs to someone
 // with another name). "create_new" / "link:<client id>" answer a contactless conflict (a client with
 // this name exists without phone or email: is it the same person?).
+import type { Finding } from "@/lib/businessRules/types";
+
 export type ClientResolution = "use_existing" | "update_existing" | "create_new" | `link:${string}`;
 
 export type ClientConflictParty = {
@@ -87,9 +89,11 @@ export type ClientConflictResponse = {
 };
 
 // Result of a booking create/update submit, so the dialog can react to a
-// name conflict (open the resolution dialog) or a contact collision (toast).
+// name conflict (open the resolution dialog), a contact collision (toast) or business-rule
+// warnings to confirm (src/lib/businessRules).
 export type BookingSubmitResult =
   | { status: "ok" }
+  | { status: "warnings"; warnings: Finding[] }
   | { status: "conflict"; conflicts: ClientConflict[] }
   // Required (though nullable) so a handler cannot quietly drop the detail and leave the
   // dialog showing the old "phone or email" message.

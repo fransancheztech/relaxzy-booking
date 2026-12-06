@@ -104,7 +104,7 @@ const TherapistsSection = ({ therapists, bucket }: Props) => {
           others: (i.other_days ?? []).map((d) => day(d, "ccc dd/MM")).join(", "),
         });
       case "long_chains":
-        return t("thIncidentChain", { date, start: i.start ?? "", end: i.end ?? "", hours: formatHours(i.hours) });
+        return t("thIncidentChain", { date, start: i.start ?? "", end: i.end ?? "", hours: formatHours(i.hours), limit: formatHours(i.limit_hours ?? 3) });
       case "late_starts":
         return t("thIncidentLate", { date, start: i.start ?? "" });
     }

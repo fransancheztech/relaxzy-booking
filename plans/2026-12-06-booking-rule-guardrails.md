@@ -246,6 +246,15 @@ src/lib/businessRules/
    `src/hooks/useBusinessRuleText.ts`; checking before saving arrives with step 2's check route.
 2. **Booking warnings 2.1–2.6:** the check route, the confirm dialog (showing the note each warning
    will add), the notes written on save, the dropdown hints. Move Stats onto the module.
+   *Built 2026-12-06:* rules `inARow`, `dailyLimit`, `workingHours`, `mealBreak`, `requestedTherapist`,
+   `beds` (warn), with the in-a-row table dated (3 h flat before 06/12/2026, the hours-based table
+   from then). The save routes answer 409 `BUSINESS_RULE_WARNINGS` with every warning; the forms show
+   `BusinessRuleWarningsDialog` (each warning with the note it will add) and save again with the
+   accepted keys; the server recomputes and adds the notes. Warnings only for what the save makes new
+   or worse (an edit that changes nothing warns about nothing). The meal break counts free time inside
+   12:30–15:00 only, since therapists are at the shop all day. Dropdown hints come from
+   `POST /api/business-rules/therapist-hints` (hours that day, "busy", ⚠). Stats reads the limits from
+   `config.ts`; its "over 3 h in a row" column became "over the in-a-row limit", per day's limit.
 3. **Voucher fields (section 4) and price history (section 4b):** the migrations, then stop for
    `db pull` + `prisma generate`; then the form, the table, the tooltip and the picker. The past price
    periods are proposed from the agendas and confirmed by the user before their SQL is written.

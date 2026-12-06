@@ -39,6 +39,8 @@ import { priceMismatch } from "@/utils/priceMismatch";
 import { formatMoney, formatMoneyInput } from "@/utils/formatMoney";
 import { BusinessDateTimePicker } from "@/components/BusinessDatePickers";
 import { useTherapists } from "@/hooks/useTherapists";
+import { useTherapistHints } from "@/hooks/useTherapistHints";
+import TherapistMenuLabel from "@/components/TherapistMenuLabel";
 import TipSection from "./TipSection";
 
 interface Props {
@@ -74,6 +76,9 @@ const UpdateBookingFormFields = ({ bookingId, setIsPaymentDialogOpen, setIsManag
   const therapistRequested = watch("therapist_requested");
   const serviceName = watch("service_name");
   const duration = watch("duration");
+  // Each therapist's hours that day and the rule hints (src/lib/businessRules) for this time.
+  const startTime = watch("start_time");
+  const therapistHints = useTherapistHints(readOnly ? null : startTime, duration, bookingId);
   const price = watch("price");
 
   const { availableServices, availableDurations, availablePrices, lookupPrice } = useServiceLookups();
@@ -156,10 +161,15 @@ const UpdateBookingFormFields = ({ bookingId, setIsPaymentDialogOpen, setIsManag
             render={({ field }) => (
               <FormControl fullWidth size="small" disabled={readOnly}>
                 <InputLabel>{tCommon("therapist")}</InputLabel>
-                <Select {...field} value={field.value ?? ""} label={tCommon("therapist")}>
+                <Select
+                  {...field}
+                  value={field.value ?? ""}
+                  label={tCommon("therapist")}
+                  renderValue={(v) => therapists.find((th) => th.id === v)?.full_name ?? ""}
+                >
                   <MenuItem value=""><em>{tCommon("none")}</em></MenuItem>
                   {therapists.map((th) => (
-                    <MenuItem key={th.id} value={th.id}>{th.full_name}</MenuItem>
+                    <MenuItem key={th.id} value={th.id}><TherapistMenuLabel name={th.full_name} hint={therapistHints[th.id]} /></MenuItem>
                   ))}
                 </Select>
               </FormControl>

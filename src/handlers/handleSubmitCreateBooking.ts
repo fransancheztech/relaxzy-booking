@@ -6,6 +6,7 @@ import {
   type BookingSubmitResult,
   type ClientResolution,
 } from "@/types/clientConflict";
+import { WARNINGS_CODE } from "@/lib/businessRules/types";
 
 type PaymentData = {
   cashPayment?: number;
@@ -54,6 +55,8 @@ const handleSubmitCreateBooking = async (
   onPaymentError?: PaymentErrorReporter,
   /** Turns a known error answer from the route into the receptionist's language (null if unknown). */
   errorText?: (body: unknown) => string | null,
+  /** Keys of the business-rule warnings the receptionist accepted. */
+  acceptedWarnings?: string[],
 ): Promise<BookingSubmitResult> => {
   try {
     // Strip payment fields before sending to booking creation API
@@ -73,13 +76,16 @@ const handleSubmitCreateBooking = async (
     const res = await fetch("/api/bookings/new", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...bookingData, companions: strippedCompanions, clientResolutions }),
+      body: JSON.stringify({ ...bookingData, companions: strippedCompanions, clientResolutions, acceptedWarnings }),
     });
 
     const result = await res.json();
 
     if (!res.ok) {
-      // Name conflicts and contact collisions are handled by the caller (dialog).
+      // Name conflicts, contact collisions and business-rule warnings are handled by the caller (dialog).
+      if (res.status === 409 && result?.error === WARNINGS_CODE) {
+        return { status: "warnings", warnings: result.warnings ?? [] };
+      }
       if (res.status === 409 && result?.error === CLIENT_NAME_CONFLICT) {
         return { status: "conflict", conflicts: result.conflicts ?? [] };
       }
