@@ -330,16 +330,7 @@
     "voucherUsableFrom": "ใช้ได้ตั้งแต่ {date}",
     "voucherTooEarly": "ขายเมื่อ {sold} ตามกฎ 7 วัน ยังใช้ไม่ได้จนถึง {from} และนัดนี้คือวันที่ {appointment}",
     "voucherExpiredOn": "หมดอายุ: {date}",
-    "voucherUsedExpired": "หมดอายุ: ใช้ได้ถึง {expired} และนัดนี้คือวันที่ {appointment}",
-    "earlyConfirmTitle": "ใช้บัตรกำนัลก่อนกำหนด",
-    "earlyConfirmIntro": "ตามกฎ 7 วัน บัตรกำนัลจะใช้ได้หลังจากขายไปแล้ว 7 วัน:",
-    "earlyConfirmItem": "{code}: ขายเมื่อ {sold} ใช้ได้ตั้งแต่ {from} นัด: {appointment}",
-    "earlyConfirmQuestion": "ต้องการใช้ต่อหรือไม่?",
-    "earlyConfirmGoBack": "กลับ",
-    "earlyConfirmProceed": "ใช้ต่อ",
-    "expiredConfirmTitle": "บัตรกำนัลหมดอายุ",
-    "expiredConfirmIntro": "ไม่ควรใช้บัตรกำนัลหลังวันหมดอายุ:",
-    "expiredConfirmItem": "{code}: ใช้ได้ถึง {expired} นัด: {appointment}"
+    "voucherUsedExpired": "หมดอายุ: ใช้ได้ถึง {expired} และนัดนี้คือวันที่ {appointment}"
   },
   "BookingDelete": {
     "title": "ลบการจอง?",
@@ -552,9 +543,6 @@
     "sameAsBuyer": "เหมือนกับผู้ซื้อ",
     "newVoucher": "บัตรกำนัลใหม่",
     "createVoucher": "สร้างบัตรกำนัล",
-    "noContactConfirmTitle": "สร้างบัตรกำนัลโดยไม่มีข้อมูลติดต่อ?",
-    "noContactConfirmMessage": "บัตรกำนัลนี้ไม่มีเบอร์โทรหรืออีเมลที่บันทึกไว้เลย — ทั้งของผู้ซื้อและผู้รับ แนะนำให้บันทึกข้อมูลติดต่ออย่างน้อยหนึ่งรายการเพื่อให้สามารถติดตามบัตรกำนัลได้ภายหลัง คุณต้องการสร้างบัตรกำนัลนี้ต่อไปหรือไม่?",
-    "noContactConfirmProceed": "สร้างต่อไป",
     "voucherDetails": "รายละเอียดบัตรกำนัล",
     "balanceEur": "ยอด (€)",
     "paymentMethod": "วิธีชำระเงิน",
@@ -1598,9 +1586,9 @@
     "therapistOverlap": "{therapist} มีการจองอยู่แล้วตั้งแต่ {start} ถึง {end}{client, select, none {} other { ({client})}} เปลี่ยนเวลาหรือนักบำบัด",
     "therapistOverlapSameSave": "{therapist} ถูกเลือกให้ลูกค้าสองคนในการจองนี้ในเวลาเดียวกัน เลือกนักบำบัดคนอื่นให้หนึ่งในนั้น",
     "cancelledWithTherapist": "การจองที่ยกเลิกแล้วไม่สามารถมีนักบำบัดได้ ตั้ง «{therapist}» เป็น «{none}» ก่อน แล้วจึงยกเลิกการจอง",
-    "warningsTitle": "{count, plural, other {การจองนี้ขัดกับกฎ # ข้อ}}",
-    "warningsIntro": "กฎการจอง (แนวทาง BOOKINGS RULES) ระบุเรื่องที่คุณกำลังบันทึกดังนี้:",
-    "warningsNote": "หากดำเนินการต่อ จะเพิ่มบันทึกนี้ลงในการจอง:",
+    "warningsTitle": "{target, select, voucher {{count, plural, other {บัตรนี้ขัดกับกฎ # ข้อ}}} other {{count, plural, other {การจองนี้ขัดกับกฎ # ข้อ}}}}",
+    "warningsIntro": "{guides, select, vouchers {คู่มือบัตรของขวัญ (GUÍA DE BONOS Y TARJETAS REGALO) ระบุเรื่องที่คุณกำลังบันทึกดังนี้:} both {แนวทาง BOOKINGS RULES และ GUÍA DE BONOS Y TARJETAS REGALO ระบุเรื่องที่คุณกำลังบันทึกดังนี้:} other {กฎการจอง (แนวทาง BOOKINGS RULES) ระบุเรื่องที่คุณกำลังบันทึกดังนี้:}}",
+    "warningsNote": "{target, select, voucher {หากดำเนินการต่อ จะเพิ่มบันทึกนี้ลงในบัตร:} other {หากดำเนินการต่อ จะเพิ่มบันทึกนี้ลงในการจอง:}}",
     "warningsQuestion": "บันทึกต่อหรือไม่?",
     "warningsGoBack": "ย้อนกลับ",
     "warningsProceed": "บันทึกต่อ",
@@ -1630,6 +1618,35 @@
       },
       "beds": {
         "default": "จะมีการนวด {count} รายการพร้อมกันเวลา {at} แต่ร้านมีเตียง {beds} เตียง"
+      },
+      "voucherDeepTissue": {
+        "default": "บัตร {code} ถูกใช้กับการนวด {service} บัตรของขวัญใช้กับ Deep Tissue ไม่ได้ ให้เสนอการนวดแบบอื่น"
+      },
+      "voucherUseWhole": {
+        "cheaper": "บัตร {code} มียอด {balance} แต่การจองราคา {price} บัตรที่ขายตั้งแต่ 01/11/2026 ต้องใช้ทั้งหมดกับการนวดครั้งเดียวที่ราคาเท่ากันหรือสูงกว่า",
+        "partial": "ใช้บัตร {code} ({balance}) เพียง {amount} บัตรที่ขายตั้งแต่ 01/11/2026 ต้องใช้ทั้งหมดกับการนวดครั้งเดียว หากแพงกว่า ลูกค้าจ่ายส่วนต่าง",
+        "shorter": "บัตร {code} ซื้อสำหรับ {bought} แต่ใช้กับการนวด {minutes} นาที บัตรที่ขายตั้งแต่ 01/11/2026 ใช้กับการนวดที่สั้นกว่าที่ซื้อไว้ไม่ได้"
+      },
+      "voucherNotCombinable": {
+        "default": "การจองนี้มีบัตรอื่นอยู่แล้ว ({others}) บัตรที่ขายตั้งแต่ 01/11/2026 รวมกันจ่ายการจองเดียวกันไม่ได้"
+      },
+      "voucherDates": {
+        "early": "บัตร {code} ขายเมื่อ {sold} และใช้ได้ตั้งแต่ {from} แต่การนวดอยู่วันที่ {appointment}",
+        "expired": "บัตร {code} หมดอายุเมื่อ {expired} และการนวดอยู่วันที่ {appointment}"
+      },
+      "voucherOldPrice": {
+        "default": "บัตร {code} ขายเมื่อ {sold} ด้วยราคาเดิม: {service} {minutes} นาที ราคา {tariff} ราคาการจอง: {price} ตามราคาของบัตรควรเป็น {expected}",
+        "withDiscount": "บัตร {code} ขายเมื่อ {sold} ด้วยราคาเดิม: {service} {minutes} นาที ราคา {tariff} หักส่วนลด {discount} ตามบันทึกของบัตร ราคาการจอง: {price} ตามราคาของบัตรควรเป็น {expected}"
+      },
+      "voucherMinimumData": {
+        "noFullName": "ทั้งผู้ซื้อและผู้รับไม่มีชื่อและนามสกุล คู่มือบัตรของขวัญกำหนดให้เป็นข้อมูลขั้นต่ำ",
+        "noContact": "บัตรนี้ไม่มีเบอร์โทรหรืออีเมลของผู้ซื้อหรือผู้รับ หากไม่มีช่องทางติดต่อจะติดตามบัตรภายหลังไม่ได้"
+      },
+      "voucherSaleNote": {
+        "default": "บันทึกไม่ได้ระบุว่าใช้ได้ตั้งแต่เมื่อใด ให้เพิ่ม «canjeable desde {from}» (และส่วนลด ถ้ามี)"
+      },
+      "voucherSaleDeepTissue": {
+        "default": "ไม่ขายบัตรของขวัญสำหรับ {service} ให้เลือกทรีตเมนต์อื่น หรือไม่เลือก"
       }
     },
     "hintDayHours": "วันนี้ {hours}",

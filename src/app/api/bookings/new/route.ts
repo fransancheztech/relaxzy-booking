@@ -12,7 +12,7 @@ import { CLIENT_CONTACT_TAKEN, CLIENT_NAME_CONFLICT } from "@/types/clientConfli
 import { ContactTakenError, contactTakenBody } from "@/lib/clients/contactCollision";
 import type { ClientConflict, ClientResolution } from "@/types/clientConflict";
 import { getCurrentUserId } from "@/lib/auth/getCurrentUserId";
-import { acceptedKeys, checkBookingRules } from "@/lib/businessRules/server";
+import { acceptedKeys, checkBookingRules, type RequestedVoucherUse } from "@/lib/businessRules/server";
 import { BusinessRuleBlockedError, BusinessRuleWarningsError, withNotes } from "@/lib/businessRules/evaluate";
 
 type CompanionInput = {
@@ -49,6 +49,11 @@ type Body = {
   clientResolutions?: Record<string, ClientResolution>;
   /** Keys of the business-rule warnings the receptionist accepted (src/lib/businessRules). */
   acceptedWarnings?: string[];
+  /**
+   * Vouchers the form will apply right after creating the bookings ("primary", "companion-0"…).
+   * Only checked here, so their warnings come in the same dialog; the payment route applies them.
+   */
+  voucherUses?: RequestedVoucherUse[];
 };
 
 const normalize = (v?: string) =>
@@ -181,6 +186,10 @@ export async function POST(request: Request) {
     //    Phase 1 detects every name conflict before any write, so an
     //    unresolved conflict (409) leaves nothing partially created.
     // ------------------------------------------------------
+    const companionPrices = companions.map((c) =>
+      c.price !== undefined && c.price !== null && c.price !== "" ? Number(c.price) : null,
+    );
+
     const isGroup = companions.length > 0;
     const groupId = isGroup ? crypto.randomUUID() : null;
 
@@ -201,6 +210,9 @@ export async function POST(request: Request) {
           status: "confirmed",
           clientName: [body.client_name, body.client_surname].filter((s) => s?.trim()).join(" ") || null,
           therapistRequested: !!body.therapist_requested,
+          serviceId,
+          serviceName: serviceId ? body.service_name : null,
+          price,
         },
         ...companions.map((c, i) => ({
           key: `companion-${i}`,
@@ -210,8 +222,14 @@ export async function POST(request: Request) {
           end: new Date(start.getTime() + Number(c.duration) * 60 * 1000),
           status: "confirmed",
           clientName: [c.client_name, c.client_surname].filter((s) => s?.trim()).join(" ") || null,
+          serviceId: companionServiceIds[i],
+          serviceName: companionServiceIds[i] ? c.service_name ?? null : null,
+          price: companionPrices[i],
         })),
-      ], { accepted: acceptedKeys(body.acceptedWarnings) });
+      ], {
+        accepted: acceptedKeys(body.acceptedWarnings),
+        voucherUses: Array.isArray(body.voucherUses) ? body.voucherUses.slice(0, 20) : [],
+      });
 
       // Phase 1 — detect conflicts (primary + companions with their own client)
       const conflicts: ClientConflict[] = [];
@@ -271,10 +289,7 @@ export async function POST(request: Request) {
         companions.map(async (c, i) => {
           const dur = Number(c.duration);
           const companionEnd = new Date(start.getTime() + dur * 60 * 1000);
-          const companionPrice =
-            c.price !== undefined && c.price !== null && c.price !== ""
-              ? Number(c.price)
-              : null;
+          const companionPrice = companionPrices[i];
 
           const companionClientId = await resolveCompanionClientId(c, i);
 

@@ -4,7 +4,20 @@ import { evaluateRules, settleFindings } from "./evaluate";
 import { DAILY_LIMIT } from "./config";
 import { businessDay, dayBefore, dayEnd, dayStart, toSpan, totalMinutes } from "./calc/day";
 import { counts } from "./rules/shared";
-import type { BusinessAction, Finding, ProposedBooking, RuleContext, SavedBooking, TherapistHint } from "./types";
+import { VOUCHER_NOTE_KEY } from "./rules/voucherSale";
+import { priceKey, pricesOn } from "@/lib/services/prices";
+import type {
+  BusinessAction,
+  ProposedBooking,
+  RuleContext,
+  SavedBooking,
+  TherapistHint,
+  VoucherSale,
+  VoucherUse,
+} from "./types";
+
+/** A voucher a save is about to apply: to which proposed booking, its code and the amount. */
+export type RequestedVoucherUse = { bookingKey: string; code: string; amount: number };
 
 // Server side of the business rules: loads what the rules compare against and runs them inside the
 // save transaction. Only route handlers import this file.
@@ -109,6 +122,107 @@ async function loadContext(
 }
 
 /**
+ * The vouchers about to be applied, with what the voucher rules compare: the voucher itself, the
+ * booking it pays for (from `proposed`), the other vouchers paying for that booking, and the list
+ * price of the booking's treatment and length on the voucher's sale day and on the booking's day.
+ * Unknown codes are left out: the payment route answers VOUCHER_NOT_FOUND for them.
+ */
+async function loadVoucherUses(
+  tx: Prisma.TransactionClient,
+  requested: RequestedVoucherUse[],
+  proposed: ProposedBooking[],
+): Promise<VoucherUse[]> {
+  const wanted = requested
+    // Values from a request body: coerce them before comparing.
+    .map((r) => ({ bookingKey: String(r.bookingKey), code: String(r.code ?? "").trim().toUpperCase(), amount: Number(r.amount) }))
+    .filter((r) => r.code && Number.isFinite(r.amount) && r.amount > 0 && proposed.some((p) => p.key === r.bookingKey));
+  if (!wanted.length) return [];
+
+  const voucherSelect = {
+    id: true, code: true, balance: true, created_at: true, expiration_date: true, duration_minutes: true, notes: true,
+    services_names: { select: { name: true } },
+  } as const;
+  const vouchers = await tx.vouchers.findMany({
+    where: { code: { in: [...new Set(wanted.map((r) => r.code))] }, deleted_at: null },
+    select: voucherSelect,
+  });
+  const byCode = new Map(vouchers.map((v) => [v.code.toUpperCase(), v]));
+  // A voucher without a sale date counts as sold long ago: an old voucher, its old prices unknown.
+  const soldAtOf = (v: { created_at: Date | null }) => v.created_at ?? new Date(0);
+
+  // Vouchers already paying for the saved bookings involved (paying a booking later).
+  const bookingIds = ids(proposed.map((p) => p.id));
+  const appliedUses = bookingIds.length
+    ? await tx.voucher_uses.findMany({
+        where: { booking_id: { in: bookingIds }, deleted_at: null },
+        select: { booking_id: true, voucher_id: true },
+      })
+    : [];
+  const appliedVouchers = appliedUses.length
+    ? await tx.vouchers.findMany({
+        where: { id: { in: [...new Set(appliedUses.map((u) => u.voucher_id))] } },
+        select: { id: true, code: true, created_at: true },
+      })
+    : [];
+  const appliedById = new Map(appliedVouchers.map((v) => [v.id, v]));
+
+  // The list prices: each booking's treatment and length, on each day needed.
+  const minutesOf = (p: ProposedBooking) => Math.round((p.end.getTime() - p.start.getTime()) / 60_000);
+  const durations = await tx.services_durations.findMany({
+    where: { duration: { in: [...new Set(proposed.map(minutesOf))] } },
+    select: { id: true, duration: true },
+  });
+  const durationId = new Map(durations.map((d) => [Number(d.duration), d.id]));
+  const serviceIds = ids(proposed.map((p) => p.serviceId ?? null));
+  const pricesByDay = new Map<string, Awaited<ReturnType<typeof pricesOn>>>();
+  const tariff = async (p: ProposedBooking, day: string): Promise<number | null> => {
+    const dId = durationId.get(minutesOf(p));
+    if (!p.serviceId || !dId) return null;
+    if (!pricesByDay.has(day)) pricesByDay.set(day, serviceIds.length ? await pricesOn(tx, day, serviceIds) : new Map());
+    return pricesByDay.get(day)!.get(priceKey(p.serviceId, dId))?.price ?? null;
+  };
+
+  const uses: VoucherUse[] = [];
+  for (const r of wanted) {
+    const v = byCode.get(r.code);
+    const booking = proposed.find((p) => p.key === r.bookingKey)!;
+    if (!v) continue;
+    const soldAt = soldAtOf(v);
+    const others = [
+      ...appliedUses
+        .filter((u) => booking.id && u.booking_id === booking.id && u.voucher_id !== v.id)
+        .map((u) => appliedById.get(u.voucher_id))
+        .filter((o): o is NonNullable<typeof o> => !!o)
+        .map((o) => ({ code: o.code, soldAt: soldAtOf(o) })),
+      ...wanted
+        .filter((o) => o.bookingKey === r.bookingKey && o.code !== r.code)
+        .map((o) => byCode.get(o.code))
+        .filter((o): o is NonNullable<typeof o> => !!o)
+        .map((o) => ({ code: o.code, soldAt: soldAtOf(o) })),
+    ];
+    uses.push({
+      bookingKey: r.bookingKey,
+      amount: r.amount,
+      voucher: {
+        id: v.id,
+        code: v.code,
+        balance: Number(v.balance ?? 0),
+        soldAt,
+        expiration: v.expiration_date,
+        serviceName: v.services_names?.name ?? null,
+        durationMinutes: v.duration_minutes,
+        notes: v.notes,
+      },
+      booking: { serviceName: booking.serviceName ?? null, start: booking.start, end: booking.end, price: booking.price ?? null },
+      otherVouchers: [...new Map(others.map((o) => [o.code, o])).values()],
+      tariffOnSaleDay: v.created_at ? await tariff(booking, businessDay(soldAt)) : null,
+      tariffOnBookingDay: await tariff(booking, businessDay(booking.start)),
+    });
+  }
+  return uses;
+}
+
+/**
  * Serializes saves that touch the same therapists, so two receptionists can't both pass the overlap
  * check for the same therapist at the same moment. The locks end with the transaction.
  */
@@ -128,21 +242,52 @@ export async function checkBookingRules(
   tx: Prisma.TransactionClient,
   action: BusinessAction,
   proposed: ProposedBooking[],
-  opts: { originals?: ProposedBooking[]; accepted?: string[] } = {},
+  opts: { originals?: ProposedBooking[]; accepted?: string[]; voucherUses?: RequestedVoucherUse[] } = {},
 ): Promise<Record<string, string[]>> {
   await lockTherapists(tx, proposed);
-  const findings = await findBookingRules(tx, action, proposed, opts.originals ?? []);
-  return settleFindings(findings, opts.accepted ?? []);
+  const ctx = await loadContext(tx, action, proposed, opts.originals ?? []);
+  ctx.voucherUses = await loadVoucherUses(tx, opts.voucherUses ?? [], proposed);
+  return settleFindings(evaluateRules(ctx), opts.accepted ?? []);
 }
 
-/** The findings alone, without deciding anything (for checks that don't save). */
-export async function findBookingRules(
+/**
+ * The voucher rules for paying a saved booking with vouchers (action payBooking). Same answers as
+ * checkBookingRules: throws for warnings not accepted, else returns the notes for the booking, under
+ * the booking's key.
+ */
+export async function checkVoucherUses(
   tx: Prisma.TransactionClient,
-  action: BusinessAction,
-  proposed: ProposedBooking[],
-  originals: ProposedBooking[] = [],
-): Promise<Finding[]> {
-  return evaluateRules(await loadContext(tx, action, proposed, originals));
+  booking: ProposedBooking,
+  uses: RequestedVoucherUse[],
+  accepted: string[],
+): Promise<Record<string, string[]>> {
+  const ctx: RuleContext = {
+    action: "payBooking",
+    proposed: [booking],
+    originals: [],
+    saved: [],
+    recentDayMinutes: {},
+    therapistNames: {},
+    voucherUses: await loadVoucherUses(tx, uses, [booking]),
+  };
+  return settleFindings(evaluateRules(ctx), accepted);
+}
+
+/**
+ * The rules for a voucher being sold (action createVoucher). Throws for warnings not accepted, else
+ * returns the lines to add to the voucher's own notes.
+ */
+export function checkVoucherSale(sale: VoucherSale, accepted: string[]): string[] {
+  const ctx: RuleContext = {
+    action: "createVoucher",
+    proposed: [],
+    originals: [],
+    saved: [],
+    recentDayMinutes: {},
+    therapistNames: {},
+    voucherSale: sale,
+  };
+  return settleFindings(evaluateRules(ctx), accepted)[VOUCHER_NOTE_KEY] ?? [];
 }
 
 /**

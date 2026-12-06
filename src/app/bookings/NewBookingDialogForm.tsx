@@ -28,8 +28,6 @@ import { toast } from "react-toastify";
 import { useSubmitGuard } from "@/hooks/useSubmitGuard";
 import type { ClientConflict, ClientResolution } from "@/types/clientConflict";
 import { paymentErrorText } from "@/lib/payments/paymentErrors";
-import VoucherUseConfirmDialog from "@/components/VoucherUseConfirmDialog";
-import { findVoucherUseWarnings, type VoucherUseWarning } from "@/lib/vouchers/useWarnings";
 
 type Props = {
   open: boolean;
@@ -137,27 +135,10 @@ const NewBookingDialogForm = ({ open, onClose, defaultStart, defaultTherapistId 
     // "error" — already surfaced by the handler; keep the form open.
   };
 
-  // A voucher used before its first permitted day (7-day rule) or after its expiry: hold the booking until she confirms.
-  const [voucherWarnings, setVoucherWarnings] = useState<VoucherUseWarning[]>([]);
-  const [pendingVoucherUse, setPendingVoucherUse] = useState<BookingSchemaType | null>(null);
-
+  // The vouchers to be applied are checked by the booking route with everything else (voucher guide:
+  // Deep Tissue, use whole, one per booking, dates, old prices), so their warnings come in the same dialog.
   const onSubmit = (data: BookingSchemaType) =>
     guard(async () => {
-      const appointment = data.start_time ?? null;
-      const entries = [
-        ...(Number(data.voucherPayment ?? 0) > 0 ? [{ code: data.voucherCode, appointment }] : []),
-        ...(data.companions ?? [])
-          .filter((c) => Number(c.voucherPayment ?? 0) > 0)
-          .map((c) => ({ code: c.voucherCode, appointment })),
-      ];
-      if (entries.length > 0) {
-        const warnings = await findVoucherUseWarnings(entries);
-        if (warnings.length > 0) {
-          setPendingVoucherUse(data);
-          setVoucherWarnings(warnings);
-          return;
-        }
-      }
       // A new save starts with no warnings accepted.
       setAcceptedWarnings([]);
       await submit(data, undefined, []);
@@ -172,15 +153,6 @@ const NewBookingDialogForm = ({ open, onClose, defaultStart, defaultTherapistId 
     setPendingRules(null);
     return guard(() => (pending ? submit(pending.data, pending.resolutions, keys) : Promise.resolve()));
   };
-
-  const confirmVoucherUse = () =>
-    guard(async () => {
-      const data = pendingVoucherUse;
-      setVoucherWarnings([]);
-      setPendingVoucherUse(null);
-      setAcceptedWarnings([]);
-      if (data) await submit(data, undefined, []);
-    });
 
   const onResolveConflict = (resolutions: Record<string, ClientResolution>) =>
     guard(() => pendingData ? submit(pendingData, resolutions) : Promise.resolve());
@@ -237,13 +209,6 @@ const NewBookingDialogForm = ({ open, onClose, defaultStart, defaultTherapistId 
           </DialogActions>
         </form>
       </FormProvider>
-
-      <VoucherUseConfirmDialog
-        warnings={voucherWarnings}
-        submitting={submitting}
-        onGoBack={() => { setVoucherWarnings([]); setPendingVoucherUse(null); }}
-        onProceed={confirmVoucherUse}
-      />
 
       <ClientConflictDialog
         open={conflicts.length > 0}

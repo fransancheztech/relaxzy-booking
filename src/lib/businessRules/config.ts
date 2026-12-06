@@ -73,7 +73,13 @@ export const VOUCHER_RULES = {
   usableAfterDays: 7,
   /** Treatments no voucher can be sold for or used on. */
   excludedServices: ["Deep Tissue"],
+  /** A voucher's note says from when it can be used, e.g. "Promo -7,50 € · canjeable desde 15/11/2026". */
+  saleNoteMarker: "canjeable desde",
 } as const;
+
+/** "55 €", "7,50 €": money in a note or a message, the Spanish way. */
+export const euros = (n: number) =>
+  `${Number.isInteger(n) ? n : n.toFixed(2).replace(".", ",")} €`;
 
 /** "3 h 30", "3 h", "45 min". */
 export const hoursText = (minutes: number) => {
@@ -100,6 +106,15 @@ export const NOTES = {
   mealOutsidePreferred: () => `⚠ Comida fuera de 13:00–14:30`,
   requestedTherapistChanged: (from: string, to: string) => `⚠ Cambio de la terapeuta pedida (${from} → ${to})`,
   beds: (count: number, at: string) => `⚠ ${count} masajes a la vez (${at})`,
+  // A voucher applied to the booking.
+  voucherDeepTissue: (code: string) => `⚠ Bono ${code} usado en Tejido Profundo`,
+  voucherNotWhole: (code: string) => `⚠ Bono ${code} no usado entero`,
+  voucherSecond: (code: string) => `⚠ Segundo bono en la reserva (${code})`,
+  voucherEarly: (code: string) => `⚠ Bono ${code} usado antes de su fecha`,
+  voucherExpired: (code: string) => `⚠ Bono ${code} caducado`,
+  voucherOldPrice: (expected: number) => `⚠ Precio distinto al de la tarifa de compra del bono (${euros(expected)})`,
+  // On the voucher itself, when it is sold.
+  voucherSaleDeepTissue: () => `⚠ Bono de Tejido Profundo`,
 };
 
 /** How a used exception is recognised in the notes of a therapist's other bookings that day. */

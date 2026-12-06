@@ -1,5 +1,6 @@
 import { DateTime } from "luxon";
 import { BUSINESS_TIMEZONE } from "@/constants";
+import { VOUCHER_RULES } from "@/lib/businessRules/config";
 
 /**
  * Business rule (from 01/11/2026): a voucher can't be used until 7 days after the day it was sold.
@@ -9,7 +10,7 @@ import { BUSINESS_TIMEZONE } from "@/constants";
  * "Used" means the appointment the voucher pays for, not the day the payment is entered.
  * Free of server-only imports: the booking forms use it.
  */
-export const VOUCHER_WAIT_DAYS = 7;
+export const VOUCHER_WAIT_DAYS = VOUCHER_RULES.usableAfterDays;
 
 /** The first business day a voucher sold at `soldAt` may be used, as that day's start (Madrid). */
 export function voucherFirstUsableDay(soldAt: Date | string | null | undefined): Date | null {

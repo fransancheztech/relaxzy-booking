@@ -9,7 +9,9 @@ import VoucherClientSection from "./VoucherClientSection";
 import { useTranslations } from "next-intl";
 import { normalizeMoneyInput } from "@/utils/normalizeMoney";
 import { BusinessDatePicker, BusinessDateTimePicker } from "@/components/BusinessDatePickers";
-import { addBusinessDays } from "@/utils/businessTime";
+import { addBusinessDays, businessIsoDate, formatBusinessDate } from "@/utils/businessTime";
+import { VOUCHER_RULES } from "@/lib/businessRules/config";
+import { voucherFirstUsableDay } from "@/lib/vouchers/firstUsableDay";
 import { BUSINESS_TIMEZONE } from "@/constants";
 import { DateTime } from "luxon";
 import MethodPicker from "@/components/payments/MethodPicker";
@@ -67,6 +69,17 @@ const NewVoucherFormFields = () => {
     const next = addBusinessDays(createdAt as Date, 180);
     if (next) setValue("expiration_date", next);
   }, [createdAt, dirtyFields.expiration_date, setValue]);
+
+  // The voucher guide's note says from when the voucher can be used (vouchers sold from 01/11/2026:
+  // 7 days after the sale). Prefilled from the sale date, and kept in step with it, until the
+  // receptionist edits the note herself (e.g. to add "Promo -7,50 € · " in front).
+  useEffect(() => {
+    if (!createdAt || dirtyFields.notes) return;
+    const soldAt = createdAt as Date;
+    const from = voucherFirstUsableDay(soldAt);
+    const newSystem = (businessIsoDate(soldAt) ?? "") >= VOUCHER_RULES.newSystemSince;
+    setValue("notes", newSystem && from ? `${VOUCHER_RULES.saleNoteMarker} ${formatBusinessDate(from)}` : "");
+  }, [createdAt, dirtyFields.notes, setValue]);
 
   return (
     <Grid container spacing={{ xs: 1, xl: 2 }}>

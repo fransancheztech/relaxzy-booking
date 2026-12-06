@@ -43,8 +43,8 @@ import { toast } from "react-toastify";
 import { useSubmitGuard } from "@/hooks/useSubmitGuard";
 import { paymentErrorText } from "@/lib/payments/paymentErrors";
 import { therapistDisplayName } from "@/utils/therapistName";
-import VoucherUseConfirmDialog from "@/components/VoucherUseConfirmDialog";
-import { findVoucherUseWarnings, type VoucherUseWarning } from "@/lib/vouchers/useWarnings";
+import BusinessRuleWarningsDialog from "@/components/BusinessRuleWarningsDialog";
+import type { Finding } from "@/lib/businessRules/types";
 
 // Today's calendar day in the business timezone, as a plain JS Date (midnight Madrid).
 const todayBusiness = () =>
@@ -180,33 +180,28 @@ const PayBookingDialogForm = ({
   if (cardN > 0)    methodSegments.push({ color: METHOD_COLORS.card,    text: `${formatMoney(cardN)} ${t("card")}`,       key: "card" });
   if (voucherN > 0) methodSegments.push({ color: METHOD_COLORS.voucher, text: `${formatMoney(voucherN)} ${t("voucher")}`, key: "voucher" });
 
-  // A voucher used before its first permitted day or after its expiry: hold the payment until she confirms.
-  const [voucherWarnings, setVoucherWarnings] = useState<VoucherUseWarning[]>([]);
+  // A voucher that breaks the voucher guide (src/lib/businessRules: Deep Tissue, use whole, one per
+  // booking, dates, old prices): the route answers with the warnings, held until she confirms; then the
+  // payment is sent again with their keys and their notes are added to the booking.
+  const [ruleWarnings, setRuleWarnings] = useState<Finding[]>([]);
   const [pendingPayment, setPendingPayment] = useState<BookingPaymentFormOutput | null>(null);
 
   const onSubmit = (data: BookingPaymentFormOutput) =>
     guard(async () => {
       if (!bookingId) return;
-      if (Number(data.voucherPayment ?? 0) > 0) {
-        const warnings = await findVoucherUseWarnings([{ code: data.voucherCode, appointment: appointmentDate }]);
-        if (warnings.length > 0) {
-          setPendingPayment(data);
-          setVoucherWarnings(warnings);
-          return;
-        }
-      }
-      await savePayment(data);
+      await savePayment(data, []);
     });
 
-  const confirmVoucherUse = () =>
+  const onAcceptWarnings = () =>
     guard(async () => {
       const data = pendingPayment;
-      setVoucherWarnings([]);
+      const keys = ruleWarnings.map((w) => w.key);
+      setRuleWarnings([]);
       setPendingPayment(null);
-      if (data) await savePayment(data);
+      if (data) await savePayment(data, keys);
     });
 
-  const savePayment = async (data: BookingPaymentFormOutput) => {
+  const savePayment = async (data: BookingPaymentFormOutput, acceptedWarnings: string[]) => {
       if (!bookingId) return;
       // Record the payment on the picked calendar day, at the current time-of-day (Madrid),
       // so a same-day entry matches now() and a back-dated one lands on that day's totals.
@@ -224,11 +219,15 @@ const PayBookingDialogForm = ({
             })
             .toISO() ?? undefined;
       }
-      const result = await handleSubmitPayBooking({
-        ...data,
-        id: bookingId,
-        paymentDate: paymentDateIso,
-      });
+      const result = await handleSubmitPayBooking(
+        { ...data, id: bookingId, paymentDate: paymentDateIso },
+        acceptedWarnings,
+      );
+      if (result.status === "warnings") {
+        setPendingPayment(data);
+        setRuleWarnings(result.warnings);
+        return;
+      }
       if (result.status === "ok") {
         toast.success(t("paymentRegistered"));
         onPaymentSuccess();
@@ -504,11 +503,11 @@ const PayBookingDialogForm = ({
           <CircularProgress />
         </div>
       )}
-      <VoucherUseConfirmDialog
-        warnings={voucherWarnings}
+      <BusinessRuleWarningsDialog
+        warnings={ruleWarnings}
         submitting={submitting}
-        onGoBack={() => { setVoucherWarnings([]); setPendingPayment(null); }}
-        onProceed={confirmVoucherUse}
+        onGoBack={() => { setRuleWarnings([]); setPendingPayment(null); }}
+        onProceed={onAcceptWarnings}
       />
     </>
   );

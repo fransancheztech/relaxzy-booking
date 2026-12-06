@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, DialogActions, DialogContent, DialogContentText, Dialog, DialogTitle } from '@mui/material'
+import { Button, DialogActions, DialogContent, Dialog, DialogTitle } from '@mui/material'
 import { FormProvider, useForm } from 'react-hook-form'
 import { VoucherSchemaInput, VoucherSchemaType } from '@/schemas/voucher.schema'
 import { VoucherSchema } from '@/schemas/voucher.schema'
@@ -13,24 +13,11 @@ import ClientConflictDialog from '@/app/bookings/ClientConflictDialog';
 import { useTranslations } from "next-intl";
 import { toast } from "react-toastify";
 import { useSubmitGuard } from "@/hooks/useSubmitGuard";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { ClientConflict, ClientResolution } from "@/types/clientConflict";
 import { addBusinessDays } from "@/utils/businessTime";
-
-/**
- * A voucher is missing contact info only when there is no phone or email saved
- * anywhere on it — neither on the buyer nor on the recipient. A single contact on
- * either party is enough to reach the voucher, so that case does not warn.
- */
-function isContactMissing(data: VoucherSchemaType): boolean {
-    const hasAnyContact = !!(
-        data.buyer_phone?.trim() ||
-        data.buyer_email?.trim() ||
-        data.recipient_phone?.trim() ||
-        data.recipient_email?.trim()
-    );
-    return !hasAnyContact;
-}
+import BusinessRuleWarningsDialog from "@/components/BusinessRuleWarningsDialog";
+import type { Finding } from "@/lib/businessRules/types";
 
 type Props = {
     open: boolean;
@@ -82,8 +69,12 @@ const NewVoucherDialog = ({ open, onClose }: Props) => {
 
     const { submitting, guard } = useSubmitGuard();
 
-    const [confirmOpen, setConfirmOpen] = useState(false);
-    const pendingDataRef = useRef<VoucherSchemaType | null>(null);
+    // The voucher guide's warnings (src/lib/businessRules: minimum data, the "canjeable desde" note,
+    // Deep Tissue), held until she confirms; the keys she accepted go with every later attempt of the
+    // same save (e.g. after resolving a name conflict).
+    const [ruleWarnings, setRuleWarnings] = useState<Finding[]>([]);
+    const [pendingRules, setPendingRules] = useState<{ data: VoucherSchemaType; resolutions?: Record<string, ClientResolution> } | null>(null);
+    const [acceptedWarnings, setAcceptedWarnings] = useState<string[]>([]);
 
     // Pending submission held while the receptionist resolves a name conflict.
     const [conflicts, setConflicts] = useState<ClientConflict[]>([]);
@@ -92,13 +83,20 @@ const NewVoucherDialog = ({ open, onClose }: Props) => {
     const submit = async (
       data: VoucherSchemaType,
       clientResolutions?: Record<string, ClientResolution>,
+      accepted: string[] = acceptedWarnings,
     ) => {
-      const result = await handleSubmitCreateVoucher(data, clientResolutions);
+      const result = await handleSubmitCreateVoucher(data, clientResolutions, accepted);
       if (result.status === "ok") {
         setConflicts([]);
         setPendingData(null);
+        setAcceptedWarnings([]);
         methods.reset();
         onClose();
+        return;
+      }
+      if (result.status === "warnings") {
+        setPendingRules({ data, resolutions: clientResolutions });
+        setRuleWarnings(result.warnings);
         return;
       }
       if (result.status === "conflict") {
@@ -121,34 +119,30 @@ const NewVoucherDialog = ({ open, onClose }: Props) => {
       // "error" — already surfaced by the handler.
     };
 
-    const createVoucher = (data: VoucherSchemaType) => guard(() => submit(data));
-
     const onResolveConflict = (resolutions: Record<string, ClientResolution>) =>
       guard(() => (pendingData ? submit(pendingData, resolutions) : Promise.resolve()));
 
-    const onSubmit = (data: VoucherSchemaType) => {
-        // Contact info isn't enforced, but warn before creating a voucher without it.
-        if (isContactMissing(data)) {
-            pendingDataRef.current = data;
-            setConfirmOpen(true);
-            return;
-        }
-        return createVoucher(data);
-    };
+    // A new save starts with no warnings accepted.
+    const onSubmit = (data: VoucherSchemaType) =>
+      guard(() => {
+        setAcceptedWarnings([]);
+        return submit(data, undefined, []);
+      });
 
-    const handleConfirmProceed = () => {
-        setConfirmOpen(false);
-        const data = pendingDataRef.current;
-        pendingDataRef.current = null;
-        if (data) createVoucher(data);
-    };
-
-    const handleConfirmCancel = () => {
-        setConfirmOpen(false);
-        pendingDataRef.current = null;
+    // She read the warnings and goes ahead: save again with their keys (their notes go to the voucher).
+    const onAcceptWarnings = () => {
+      const keys = ruleWarnings.map((w) => w.key);
+      const pending = pendingRules;
+      setAcceptedWarnings(keys);
+      setRuleWarnings([]);
+      setPendingRules(null);
+      return guard(() => (pending ? submit(pending.data, pending.resolutions, keys) : Promise.resolve()));
     };
 
     const onCancel = () => {
+        setRuleWarnings([]);
+        setPendingRules(null);
+        setAcceptedWarnings([]);
         methods.reset(defaultValues);
         onClose();
       };
@@ -185,25 +179,13 @@ const NewVoucherDialog = ({ open, onClose }: Props) => {
                 </form>
             </FormProvider>
 
-            <Dialog open={confirmOpen} onClose={handleConfirmCancel} maxWidth="xs" fullWidth>
-                <DialogTitle>{t("noContactConfirmTitle")}</DialogTitle>
-                <DialogContent>
-                    <DialogContentText>{t("noContactConfirmMessage")}</DialogContentText>
-                </DialogContent>
-                <DialogActions>
-                    <Button onClick={handleConfirmCancel} disabled={submitting}>
-                        {tCommon("cancel")}
-                    </Button>
-                    <Button
-                        onClick={handleConfirmProceed}
-                        color="warning"
-                        variant="contained"
-                        disabled={submitting}
-                    >
-                        {t("noContactConfirmProceed")}
-                    </Button>
-                </DialogActions>
-            </Dialog>
+            <BusinessRuleWarningsDialog
+                warnings={ruleWarnings}
+                target="voucher"
+                submitting={submitting}
+                onGoBack={() => { setRuleWarnings([]); setPendingRules(null); }}
+                onProceed={onAcceptWarnings}
+            />
 
             <ClientConflictDialog
                 open={conflicts.length > 0}

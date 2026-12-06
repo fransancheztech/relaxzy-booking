@@ -40,7 +40,8 @@ export async function GET(request: Request) {
     // Names match on the folded full name: accent-insensitive, and "rocio soto" spans name + surname.
     const namePattern = q ? `%${foldText(q)}%` : "%";
 
-    // Expired vouchers are included: they can still be used, after a warning (see useWarnings).
+    // Expired vouchers are included: they can still be used, after a warning (src/lib/businessRules,
+    // rule voucherDates).
     const rows = await prisma.$queryRaw<VoucherRow[]>`
       SELECT
         v.id,

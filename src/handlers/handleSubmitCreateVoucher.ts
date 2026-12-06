@@ -6,22 +6,28 @@ import {
   type BookingSubmitResult,
   type ClientResolution,
 } from "@/types/clientConflict";
+import { WARNINGS_CODE } from "@/lib/businessRules/types";
 
 const handleSubmitCreateVoucher = async (
   data: VoucherSchemaType,
   clientResolutions?: Record<string, ClientResolution>,
+  /** Keys of the voucher-guide warnings the receptionist accepted (src/lib/businessRules). */
+  acceptedWarnings: string[] = [],
 ): Promise<BookingSubmitResult> => {
   try {
     const res = await fetch("/api/vouchers/new", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...data, clientResolutions }),
+      body: JSON.stringify({ ...data, clientResolutions, acceptedWarnings }),
     });
 
     const result = await res.json();
 
     if (!res.ok) {
-      // Name conflicts and contact collisions are handled by the caller (dialog).
+      // Name conflicts, contact collisions and voucher-guide warnings are handled by the caller (dialog).
+      if (res.status === 409 && result?.error === WARNINGS_CODE) {
+        return { status: "warnings", warnings: result.warnings ?? [] };
+      }
       if (res.status === 409 && result?.error === CLIENT_NAME_CONFLICT) {
         return { status: "conflict", conflicts: result.conflicts ?? [] };
       }

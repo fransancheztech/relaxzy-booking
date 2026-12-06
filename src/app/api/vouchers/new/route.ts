@@ -15,6 +15,8 @@ import { ContactTakenError, contactTakenBody } from "@/lib/clients/contactCollis
 import type { ClientConflict, ClientResolution } from "@/types/clientConflict";
 import { businessDdMmYy } from "@/utils/businessTime";
 import { readVoucherTreatment } from "@/lib/vouchers/treatment";
+import { acceptedKeys, checkVoucherSale } from "@/lib/businessRules/server";
+import { BusinessRuleBlockedError, BusinessRuleWarningsError, withNotes } from "@/lib/businessRules/evaluate";
 
 type Body = {
   buyer_name?: string;
@@ -38,6 +40,8 @@ type Body = {
   /** What the voucher was bought for: both or neither (src/lib/vouchers/treatment.ts). */
   service_id?: string;
   duration_minutes?: number | string;
+  /** Keys of the voucher-guide warnings the receptionist accepted (src/lib/businessRules). */
+  acceptedWarnings?: string[];
   // Per-slot decisions for name conflicts: "buyer", "recipient".
   clientResolutions?: Record<string, ClientResolution>;
 };
@@ -193,7 +197,6 @@ export async function POST(request: Request) {
     const buyerInput = clientInputFor(body, "buyer");
     const recipientInput = clientInputFor(body, "recipient");
 
-    const voucherNotes = normalizeString(body.notes) ?? undefined;
     const source = body.source as "physical" | "online";
     const externalReference = normalizeExternalRef(normalizeString(body.external_reference), source);
 
@@ -207,6 +210,27 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid created_at date" }, { status: 400 });
     }
     // The voucher code encodes the sale day on the business calendar (Madrid).
+    // The voucher guide's checks on a sale (src/lib/businessRules): warnings not accepted yet stop
+    // here (409, nothing written); an accepted one with a note adds it to the voucher's notes.
+    const filled = (v?: string) => !!v && v.trim() !== "";
+    const saleNotes = checkVoucherSale(
+      {
+        soldAt: createdAt,
+        serviceName: treatment.service_id
+          ? (await prisma.services_names.findUnique({ where: { id: treatment.service_id }, select: { name: true } }))?.name ?? null
+          : null,
+        notes: normalizeString(body.notes),
+        hasFullName:
+          (filled(body.buyer_name) && filled(body.buyer_surname)) ||
+          (filled(body.recipient_name) && filled(body.recipient_surname)),
+        hasContact:
+          filled(body.buyer_phone) || filled(body.recipient_phone) ||
+          filled(body.buyer_email) || filled(body.recipient_email),
+      },
+      acceptedKeys(body.acceptedWarnings),
+    );
+    const voucherNotes = withNotes(normalizeString(body.notes), saleNotes);
+
     const ddmmyy = businessDdMmYy(createdAt);
     const codePrefix = `V-${ddmmyy}-`;
 
@@ -313,6 +337,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ voucher }, { status: 201 });
   } catch (err: unknown) {
+    if (err instanceof BusinessRuleWarningsError || err instanceof BusinessRuleBlockedError) {
+      return NextResponse.json(err.body, { status: err.httpStatus });
+    }
     if (err instanceof ContactTakenError) {
       return NextResponse.json(contactTakenBody(err), { status: 409 });
     }

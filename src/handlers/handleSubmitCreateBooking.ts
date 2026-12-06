@@ -24,6 +24,8 @@ const registerPaymentForBooking = async (
   bookingId: string,
   payment: PaymentData,
   onPaymentError?: PaymentErrorReporter,
+  /** The warnings already accepted when the booking was created: the voucher rules run again here. */
+  acceptedWarnings?: string[],
 ) => {
   try {
     const res = await fetch(`/api/bookings/${bookingId}/payment`, {
@@ -34,6 +36,7 @@ const registerPaymentForBooking = async (
         cardPayment: payment.cardPayment ?? 0,
         voucherPayment: payment.voucherPayment ?? 0,
         voucherCode: payment.voucherCode,
+        acceptedWarnings,
       }),
     });
     const result = await res.json().catch(() => ({}));
@@ -73,10 +76,20 @@ const handleSubmitCreateBooking = async (
       ({ cashPayment: cp, cardPayment: ca, voucherPayment: vp, voucherCode: vc, ...rest }) => rest
     );
 
+    // The vouchers about to be applied, so the booking route checks them with the rest (one dialog).
+    const voucherUses = [
+      { bookingKey: "primary", code: voucherCode, amount: Number(voucherPayment ?? 0) },
+      ...(companions ?? []).map((c, i) => ({
+        bookingKey: `companion-${i}`,
+        code: c.voucherCode,
+        amount: Number(c.voucherPayment ?? 0),
+      })),
+    ].filter((u) => u.amount > 0 && u.code?.trim());
+
     const res = await fetch("/api/bookings/new", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...bookingData, companions: strippedCompanions, clientResolutions, acceptedWarnings }),
+      body: JSON.stringify({ ...bookingData, companions: strippedCompanions, clientResolutions, acceptedWarnings, voucherUses }),
     });
 
     const result = await res.json();
@@ -112,6 +125,7 @@ const handleSubmitCreateBooking = async (
           result.booking.id,
           { cashPayment, cardPayment, voucherPayment, voucherCode },
           onPaymentError,
+          acceptedWarnings,
         )
       );
     }
@@ -124,7 +138,7 @@ const handleSubmitCreateBooking = async (
             cardPayment: companion.cardPayment,
             voucherPayment: companion.voucherPayment,
             voucherCode: companion.voucherCode,
-          }, onPaymentError)
+          }, onPaymentError, acceptedWarnings)
         );
       }
     });

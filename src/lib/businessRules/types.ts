@@ -4,7 +4,7 @@
 export type RuleLevel = "block" | "warn" | "off";
 
 /** What is being done when the rules are checked. */
-export type BusinessAction = "createBooking" | "editBooking";
+export type BusinessAction = "createBooking" | "editBooking" | "payBooking" | "createVoucher";
 
 export type RuleId =
   | "therapistOverlap"
@@ -14,7 +14,17 @@ export type RuleId =
   | "workingHours"
   | "mealBreak"
   | "requestedTherapist"
-  | "beds";
+  | "beds"
+  // A voucher applied to a booking (GUÍA DE BONOS Y TARJETAS REGALO, section 7).
+  | "voucherDeepTissue"
+  | "voucherUseWhole"
+  | "voucherNotCombinable"
+  | "voucherDates"
+  | "voucherOldPrice"
+  // A voucher being sold (sections 1, 3 and 4).
+  | "voucherMinimumData"
+  | "voucherSaleNote"
+  | "voucherSaleDeepTissue";
 
 /** One booking as it would be after the save (or, in `originals`, as it was before). */
 export type ProposedBooking = {
@@ -28,6 +38,46 @@ export type ProposedBooking = {
   status: string;
   clientName: string | null;
   therapistRequested?: boolean;
+  /** The treatment, its name and the price typed in: what the voucher rules compare. */
+  serviceId?: string | null;
+  serviceName?: string | null;
+  price?: number | null;
+};
+
+/** A voucher about to be applied to a booking, with everything the voucher rules compare. */
+export type VoucherUse = {
+  /** The proposed booking it pays for. */
+  bookingKey: string;
+  amount: number;
+  voucher: {
+    id: string;
+    code: string;
+    /** Balance before this use. */
+    balance: number;
+    soldAt: Date;
+    expiration: Date;
+    /** What it was bought for (optional on a voucher). */
+    serviceName: string | null;
+    durationMinutes: number | null;
+    notes: string | null;
+  };
+  booking: { serviceName: string | null; start: Date; end: Date; price: number | null };
+  /** The other vouchers paying for the same booking (already applied, or in the same save). */
+  otherVouchers: { code: string; soldAt: Date }[];
+  /** List price of the booking's treatment and length on the voucher's sale day, and on the booking's day (null: unknown). */
+  tariffOnSaleDay: number | null;
+  tariffOnBookingDay: number | null;
+};
+
+/** A voucher about to be sold. */
+export type VoucherSale = {
+  soldAt: Date;
+  serviceName: string | null;
+  notes: string | null;
+  /** Someone (buyer or recipient) has both a name and a surname. */
+  hasFullName: boolean;
+  /** Someone (buyer or recipient) has a phone or an email: one contact is enough to reach the voucher. */
+  hasContact: boolean;
 };
 
 /** A live booking already saved (not deleted, not cancelled, not part of this save). */
@@ -54,6 +104,10 @@ export type RuleContext = {
   recentDayMinutes: Record<string, Record<string, number>>;
   /** Display name of each therapist involved, by id. */
   therapistNames: Record<string, string>;
+  /** Vouchers applied by this save (creating a booking, or paying one). */
+  voucherUses?: VoucherUse[];
+  /** The voucher being sold (createVoucher). */
+  voucherSale?: VoucherSale | null;
 };
 
 /** Values for the message, already formatted (times as HH:mm in business time). */

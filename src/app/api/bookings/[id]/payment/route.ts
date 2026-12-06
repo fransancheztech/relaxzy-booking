@@ -1,8 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { getCurrentUserId } from "@/lib/auth/getCurrentUserId";
+import { acceptedKeys, checkVoucherUses } from "@/lib/businessRules/server";
+import { BusinessRuleBlockedError, BusinessRuleWarningsError, withNotes } from "@/lib/businessRules/evaluate";
 // Errors are returned as stable codes (see src/lib/payments/paymentErrors.ts); the
-// client translates them. Never put a user-facing sentence in this route.
+// client translates them. Never put a user-facing sentence in this route. A voucher that breaks
+// the voucher guide answers 409 BUSINESS_RULE_WARNINGS (src/lib/businessRules), like booking saves.
 
 export async function POST(
   req: Request,
@@ -24,6 +27,7 @@ export async function POST(
       voucherPayment = 0,
       voucherCode,
       paymentDate,
+      acceptedWarnings,
     } = await req.json();
 
     if (cashPayment <= 0 && cardPayment <= 0 && voucherPayment <= 0) {
@@ -50,7 +54,11 @@ export async function POST(
     // ---------------------------------------------------
     const booking = await prisma.bookings.findFirst({
       where: { id, deleted_at: null },
-      select: { id: true, price: true, client_id: true, status: true },
+      select: {
+        id: true, price: true, client_id: true, status: true,
+        service_id: true, start_time: true, end_time: true, notes: true,
+        services_names: { select: { name: true } },
+      },
     });
 
     if (!booking) {
@@ -154,6 +162,31 @@ export async function POST(
       // Custom payment date (if any) for register_payment_event, via a transaction-local GUC.
       await tx.$queryRaw`SELECT set_config('app.payment_created_at', ${paymentCreatedAt}, true)`;
 
+      // The voucher guide's rules, before anything is written: warnings not accepted yet stop here
+      // (409); accepted ones add their note to the booking.
+      if (voucherPayment > 0 && voucherId && booking.start_time && booking.end_time) {
+        const ruleNotes = await checkVoucherUses(
+          tx,
+          {
+            key: id,
+            id,
+            therapistId: null,
+            start: booking.start_time,
+            end: booking.end_time,
+            status: booking.status,
+            clientName: null,
+            serviceId: booking.service_id,
+            serviceName: booking.services_names?.name ?? null,
+            price: booking.price !== null ? Number(booking.price) : null,
+          },
+          [{ bookingKey: id, code: voucherCode, amount: voucherPayment }],
+          acceptedKeys(acceptedWarnings),
+        );
+        if (ruleNotes[id]?.length) {
+          await tx.bookings.update({ where: { id }, data: { notes: withNotes(booking.notes, ruleNotes[id]) } });
+        }
+      }
+
       if (cashPayment > 0) {
         await tx.$queryRaw`
           SELECT register_payment_event(
@@ -200,6 +233,9 @@ export async function POST(
     return NextResponse.json({ success: true }, { status: 201 });
 
   } catch (error) {
+    if (error instanceof BusinessRuleWarningsError || error instanceof BusinessRuleBlockedError) {
+      return NextResponse.json(error.body, { status: error.httpStatus });
+    }
     console.error("POST /bookings/[id]/payment error:", error);
 
     return NextResponse.json(

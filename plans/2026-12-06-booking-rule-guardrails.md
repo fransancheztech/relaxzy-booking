@@ -285,4 +285,17 @@ src/lib/businessRules/
    page stays for receptionists too: new services, durations and price changes (each change adds a
    row to the history).
 4. **Voucher warnings 3.1–3.8.**
+   *Built 2026-12-06:* rules in `src/lib/businessRules/rules/voucherUse.ts` (3.1 Deep Tissue, 3.2 use
+   whole: cheaper / partial / shorter, 3.3 one voucher per booking, 3.4 early / expired, 3.8 old
+   prices, with the note's discount) and `voucherSale.ts` (3.5 minimum data, 3.6 "canjeable desde",
+   3.7 Deep Tissue). Use whole, one per booking and the 7-day wait only for vouchers sold from
+   01/11/2026, as the guide says; Deep Tissue and expiry for all. New bookings send the vouchers they
+   will apply to `api/bookings/new`, so their warnings come in the same dialog and their notes are
+   written with the booking; the payment route checks again (and is the only check when paying
+   later), adding the notes to the booking. A new voucher's warnings go through `api/vouchers/new`
+   (notes to the voucher). This replaced the client-side checks (`useWarnings.ts`,
+   `VoucherUseConfirmDialog`, the "no contact" confirm). 3.5 keeps the old "phone or email" contact
+   check rather than the guide's "a phone", as the plan says. The voucher form prefills "canjeable
+   desde dd/mm/yyyy" from the sale date until the note is edited.
+   Not done: the "Cubre…" line and the difference to pay in the voucher picker (section 4).
 5. Later, optional: the suggested-therapist ranking.
