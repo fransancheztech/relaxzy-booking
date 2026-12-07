@@ -34,6 +34,7 @@ import PaymentsIcon from "@mui/icons-material/Payments";
 import SpaIcon from "@mui/icons-material/Spa";
 import HealthAndSafetyIcon from "@mui/icons-material/HealthAndSafety";
 import CardGiftcardIcon from "@mui/icons-material/CardGiftcard";
+import LocalOfferIcon from "@mui/icons-material/LocalOffer";
 import BarChartIcon from "@mui/icons-material/BarChart";
 import SavingsIcon from "@mui/icons-material/Savings";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
@@ -65,6 +66,7 @@ const PAGE_ICONS: Record<string, React.ReactNode> = {
   "/services":   <SpaIcon sx={{ fontSize: 18 }} />,
   "/therapists": <HealthAndSafetyIcon sx={{ fontSize: 18 }} />,
   "/vouchers":   <CardGiftcardIcon sx={{ fontSize: 18 }} />,
+  "/promotions": <LocalOfferIcon sx={{ fontSize: 18 }} />,
   "/stats":      <BarChartIcon sx={{ fontSize: 18 }} />,
   "/tips":       <SavingsIcon sx={{ fontSize: 18 }} />,
   "/hours":      <AccessTimeIcon sx={{ fontSize: 18 }} />,

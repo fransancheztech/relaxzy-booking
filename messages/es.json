@@ -51,7 +51,8 @@
     "collapseSidebar": "Contraer menú",
     "expandSidebar": "Expandir menú",
     "agenda": "Agenda",
-    "review": "Revisión"
+    "review": "Revisión",
+    "promotions": "Promociones"
   },
   "Language": {
     "label": "Idioma",
@@ -1685,5 +1686,56 @@
     "hintDayHours": "{hours} hoy",
     "hintBusy": "ocupada",
     "hintWarnings": "{count, plural, one {Elegirla daría un aviso} other {Elegirla daría # avisos}}"
+  },
+  "Promotions": {
+    "intro": "Promociones pasadas, vigentes y futuras, con sus fechas. Solo informativo: los descuentos se calculan a mano y se apuntan en las notas de las reservas y los bonos.",
+    "newPromotion": "Nueva promoción",
+    "editPromotion": "Editar promoción",
+    "name": "Nombre",
+    "appliesTo": "Se aplica a",
+    "appliesToValue": {
+      "bookings": "Reservas",
+      "vouchers": "Bonos",
+      "both": "Reservas y bonos"
+    },
+    "startsOn": "Desde",
+    "endsOn": "Hasta",
+    "endsOnHelp": "Vacío = sin fecha de fin",
+    "detail": "Detalle",
+    "detailHelp": "Descuentos y condiciones, p. ej. «-10 € por pareja en 60 min».",
+    "guideline": "Pauta",
+    "guidelineNone": "Sin pauta",
+    "status": {
+      "active": "Vigente",
+      "upcoming": "Próxima",
+      "ended": "Terminada"
+    },
+    "range": "{start} – {end}",
+    "openEnded": "desde el {start} · sin fin",
+    "days": "{count, plural, one {# día} other {# días}}",
+    "timelineTitle": "Cronología",
+    "listTitle": "Todas las promociones",
+    "empty": "Todavía no hay promociones.",
+    "today": "Hoy",
+    "priceChange": "Cambio de precios",
+    "priceChangeOn": "Cambio de precios del {date}",
+    "andMore": "y {count} más",
+    "saved": "Promoción guardada",
+    "saveFailed": "No se pudo guardar la promoción",
+    "deleted": "Promoción eliminada",
+    "deleteFailed": "No se pudo eliminar la promoción",
+    "deleteTitle": "¿Eliminar la promoción?",
+    "deleteMessage": "Se quitará «{name}» de la cronología.",
+    "loadFailed": "No se pudieron cargar las promociones.",
+    "error": {
+      "PROMOTION_NAME": "Falta el nombre.",
+      "PROMOTION_APPLIES_TO": "Elige a qué se aplica.",
+      "PROMOTION_START": "Falta la fecha de inicio, o no es válida.",
+      "PROMOTION_END": "La fecha de fin no es válida.",
+      "PROMOTION_END_BEFORE_START": "La fecha de fin no puede ser anterior a la de inicio.",
+      "PROMOTION_GUIDELINE": "Esa pauta ya no existe.",
+      "PROMOTION_NOT_FOUND": "Esa promoción ya no existe.",
+      "FORBIDDEN": "No tienes acceso a las promociones."
+    }
   }
 }

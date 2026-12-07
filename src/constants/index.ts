@@ -9,6 +9,8 @@ export const menuPages: menuPageModel[] = [
   { text: 'Services', href: '/services' },
   { text: 'Therapists', href: '/therapists' },
   { text: 'Vouchers', href: '/vouchers' },
+  // Admins and receptionists (therapists only see their own pages).
+  { text: 'Promotions', href: '/promotions' },
   { text: 'Tips', href: '/tips' },
   { text: 'Hours', href: '/hours' },
   { text: 'Stats', href: '/stats' },

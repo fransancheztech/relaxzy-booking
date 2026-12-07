@@ -51,7 +51,8 @@
     "collapseSidebar": "Collapse sidebar",
     "expandSidebar": "Expand sidebar",
     "agenda": "Agenda",
-    "review": "Review"
+    "review": "Review",
+    "promotions": "Promotions"
   },
   "Language": {
     "label": "Language",
@@ -1685,5 +1686,56 @@
     "hintDayHours": "{hours} today",
     "hintBusy": "busy",
     "hintWarnings": "{count, plural, one {Choosing her raises a warning} other {Choosing her raises # warnings}}"
+  },
+  "Promotions": {
+    "intro": "Past, current and future promotions, with their dates. Information only: discounts are worked out by hand and written in the bookings' and vouchers' notes.",
+    "newPromotion": "New promotion",
+    "editPromotion": "Edit promotion",
+    "name": "Name",
+    "appliesTo": "Applies to",
+    "appliesToValue": {
+      "bookings": "Bookings",
+      "vouchers": "Vouchers",
+      "both": "Bookings and vouchers"
+    },
+    "startsOn": "From",
+    "endsOn": "To",
+    "endsOnHelp": "Empty = no end date",
+    "detail": "Detail",
+    "detailHelp": "Discounts and conditions, e.g. «-10 € per couple for 60 min».",
+    "guideline": "Guideline",
+    "guidelineNone": "No guideline",
+    "status": {
+      "active": "Active",
+      "upcoming": "Upcoming",
+      "ended": "Ended"
+    },
+    "range": "{start} – {end}",
+    "openEnded": "from {start} · no end",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "timelineTitle": "Timeline",
+    "listTitle": "All promotions",
+    "empty": "No promotions yet.",
+    "today": "Today",
+    "priceChange": "Price change",
+    "priceChangeOn": "Price change on {date}",
+    "andMore": "and {count} more",
+    "saved": "Promotion saved",
+    "saveFailed": "Couldn't save the promotion",
+    "deleted": "Promotion deleted",
+    "deleteFailed": "Couldn't delete the promotion",
+    "deleteTitle": "Delete the promotion?",
+    "deleteMessage": "«{name}» will be removed from the timeline.",
+    "loadFailed": "Couldn't load the promotions.",
+    "error": {
+      "PROMOTION_NAME": "The name is missing.",
+      "PROMOTION_APPLIES_TO": "Choose what it applies to.",
+      "PROMOTION_START": "The start date is missing or not valid.",
+      "PROMOTION_END": "The end date isn't valid.",
+      "PROMOTION_END_BEFORE_START": "The end date can't be before the start date.",
+      "PROMOTION_GUIDELINE": "That guideline no longer exists.",
+      "PROMOTION_NOT_FOUND": "That promotion no longer exists.",
+      "FORBIDDEN": "You don't have access to promotions."
+    }
   }
 }

@@ -2,7 +2,7 @@
 
 Plan written 2026-12-06 and rescoped the same day by the user. From the backlog item "Promociones con
 periodos de validez", the guidelines CRONOLOGÍA DE PRECIOS Y PROMOCIONES, COUPLES MASSAGE PROMOTION,
-PROMOCIÓN TARJETAS REGALO NAVIDAD REYES and GUÍA DE BONOS Y TARJETAS REGALO. Status: plan only.
+PROMOCIÓN TARJETAS REGALO NAVIDAD REYES and GUÍA DE BONOS Y TARJETAS REGALO. Status: the Promociones page is built (2026-12-07): `src/app/promotions/`, `src/lib/promotions/promotions.ts`, `/api/promotions`; table and the five known promotions in `prisma/manual-migrations/2026-12-07-promotions.sql`. The warning of section 4 is still to do.
 
 ## Goal (user, 2026-12-06)
 
@@ -42,7 +42,8 @@ For admins and receptionists (therapists don't see it), in the menu.
 
 | Promotion | Applies to | Period | Detail |
 |---|---|---|---|
-| Promoción parejas (invierno) | bookings | user is checking the dates (notes from 01/01/2026 to 15/02/2026) | to confirm |
+| Masaje Tradicional Tailandés con descuento (the first promotion) | bookings | 28/08/2025 – 21/12/2025 (user, 2026-12-07: the ad ended 15/12, its prices show in the agendas until 21/12) | -5 € in 60 min (60 → 55 €), -10 € in 90 min (85 → 75 €) |
+| Promoción parejas (invierno 2025–26) | bookings | 22/12/2025 – 15/02/2026 (read from the scanned agendas, confirmed by the user 2026-12-07) | -10 € per couple in 60 min, -15 € in 90 min |
 | Promoción parejas (verano–otoño) | bookings | 03/07/2026 – 31/10/2026 | -10 € per couple in 60 min, -15 € in 90 min. On 01/09/2026 only the Meta ads changed |
 | Tarjetas regalo Navidad y Reyes 2026–27 | vouchers | 01/11/2026 – 27/12/2026 | 60: -5 € · 90: -7,50 € · 120: -10 €; 30 min no discount |
 | Descuento por pago en efectivo | bookings and physical vouchers | 05/09/2024 (the opening) – no end | -5 € on 60 min or more; not with any other discount |
@@ -76,9 +77,11 @@ promotion field, the sign is the price: the booking costs less than it should.
    ads were redesigned; discounts and conditions stayed the same. CRONOLOGÍA (13/07) and the couples
    guideline (01/09) are being corrected by the user.
 2. **Cash discount**: since the opening, 05/09/2024 (user, 2026-12-07).
-3. **Winter couples promotion**: dates and discounts still to confirm (the user is checking).
-4. **Not now** (user, 2026-12-07): nothing this size is to be built at this point; the backlog item
-   describes this smaller scope for later.
+3. **Winter couples promotion**: 22/12/2025 – 15/02/2026, same discounts as the summer one (user, 2026-12-07).
+4. **The Promociones page is built now** (user, 2026-12-07): a place to consult and maintain past,
+   present and future promotions and their dates. Never part of it: promotion pickers or columns in
+   bookings and vouchers, or prices with a promotion worked out (see "What it does NOT do"). The
+   warning of section 4 is a separate, later step.
 
 ## Steps
 
