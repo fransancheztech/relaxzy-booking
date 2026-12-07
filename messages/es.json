@@ -561,6 +561,29 @@
       "PERIOD_END_BEFORE_START": "La fecha de fin no puede ser anterior a la de inicio.",
       "PERIOD_NOT_FOUND": "Ese periodo ya no existe.",
       "ADMIN_ONLY": "Solo un administrador puede ver y cambiar los periodos de trabajo."
+    },
+    "payTerms": "Condiciones de pago",
+    "payTermsHelp": "solo administración · cada una vale desde su fecha hasta la siguiente",
+    "payTermFrom": "Desde",
+    "payTermSalary": "Sueldo mensual neto",
+    "payTermStandard": "Comisión por hora",
+    "payTermExtra": "Comisión por hora extra",
+    "payTermEditorHelp": "0 si no aplica. Hora extra: en un día libre o un festivo. Un cambio de condiciones es una fila nueva con la fecha desde la que se aplica.",
+    "payTermSummary": "Sueldo {salary} · {standard}/h · extra {extra}/h",
+    "payTermRange": "{start} – {end}",
+    "payTermCurrent": "desde el {start} (actuales)",
+    "payTermAdd": "Añadir condiciones",
+    "payTermNoneYet": "Sin condiciones de pago registradas.",
+    "payTermSaved": "Condiciones guardadas",
+    "payTermDeleted": "Condiciones eliminadas",
+    "payTermSaveFailed": "No se pudieron guardar las condiciones",
+    "payTermDeleteConfirm": "¿Eliminar estas condiciones?",
+    "payTermError": {
+      "PAY_TERM_DATE": "Falta la fecha desde la que se aplican, o no es válida.",
+      "PAY_TERM_DATE_TAKEN": "Ya hay condiciones que empiezan ese día. Edítalas en lugar de añadir otras.",
+      "PAY_TERM_AMOUNT": "Los importes tienen que ser números de 0 o más.",
+      "PAY_TERM_NOT_FOUND": "Esas condiciones ya no existen.",
+      "ADMIN_ONLY": "Solo un administrador puede ver y cambiar las condiciones de pago."
     }
   },
   "Vouchers": {

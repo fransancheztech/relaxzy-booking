@@ -30,6 +30,7 @@ import { useRole } from "@/hooks/useRole";
 import { useSubmitGuard } from "@/hooks/useSubmitGuard";
 import { therapistDisplayName } from "@/utils/therapistName";
 import TherapistPeriodsSection from "./TherapistPeriodsSection";
+import TherapistPayTermsSection from "./TherapistPayTermsSection";
 
 type Props = {
   open: boolean;
@@ -336,6 +337,13 @@ export default function UpdateTherapistDialogForm({
                 {isAdmin && therapistId && (
                   <Grid size={12}>
                     <TherapistPeriodsSection therapistId={therapistId} />
+                  </Grid>
+                )}
+
+                {/* Pay terms: admins only (user, 2026-12-07). */}
+                {isAdmin && therapistId && (
+                  <Grid size={12}>
+                    <TherapistPayTermsSection therapistId={therapistId} />
                   </Grid>
                 )}
               </Grid>

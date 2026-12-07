@@ -561,6 +561,29 @@
       "PERIOD_END_BEFORE_START": "The end date can't be before the start date.",
       "PERIOD_NOT_FOUND": "That period no longer exists.",
       "ADMIN_ONLY": "Only an admin can see and change work periods."
+    },
+    "payTerms": "Pay terms",
+    "payTermsHelp": "admin only · each applies from its date until the next one",
+    "payTermFrom": "From",
+    "payTermSalary": "Monthly net salary",
+    "payTermStandard": "Commission per hour",
+    "payTermExtra": "Commission per extra hour",
+    "payTermEditorHelp": "0 if it doesn't apply. Extra hour: on a day off or a public holiday. A change of terms is a new row with the date it applies from.",
+    "payTermSummary": "Salary {salary} · {standard}/h · extra {extra}/h",
+    "payTermRange": "{start} – {end}",
+    "payTermCurrent": "from {start} (current)",
+    "payTermAdd": "Add pay terms",
+    "payTermNoneYet": "No pay terms recorded.",
+    "payTermSaved": "Pay terms saved",
+    "payTermDeleted": "Pay terms deleted",
+    "payTermSaveFailed": "Couldn't save the pay terms",
+    "payTermDeleteConfirm": "Delete these pay terms?",
+    "payTermError": {
+      "PAY_TERM_DATE": "The date they apply from is missing or not valid.",
+      "PAY_TERM_DATE_TAKEN": "There are already pay terms starting that day. Edit them instead of adding new ones.",
+      "PAY_TERM_AMOUNT": "The amounts must be numbers of 0 or more.",
+      "PAY_TERM_NOT_FOUND": "Those pay terms no longer exist.",
+      "ADMIN_ONLY": "Only an admin can see and change pay terms."
     }
   },
   "Vouchers": {
