@@ -21,6 +21,7 @@ export type RuleId =
   | "voucherNotCombinable"
   | "voucherDates"
   | "voucherOldPrice"
+  | "voucherOnDiscountedBooking"
   // A voucher being sold (sections 1, 3 and 4).
   | "voucherMinimumData"
   | "voucherSaleNote"

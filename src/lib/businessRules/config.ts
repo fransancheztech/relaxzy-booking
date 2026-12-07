@@ -113,6 +113,8 @@ export const NOTES = {
   voucherEarly: (code: string) => `⚠ Bono ${code} usado antes de su fecha`,
   voucherExpired: (code: string) => `⚠ Bono ${code} caducado`,
   voucherOldPrice: (expected: number) => `⚠ Precio distinto al de la tarifa de compra del bono (${euros(expected)})`,
+  voucherOnDiscountedBooking: (code: string, price: number, expected: number) =>
+    `⚠ Bono ${code} en reserva con descuento (${euros(price)} en vez de ${euros(expected)})`,
   // On the voucher itself, when it is sold.
   voucherSaleDeepTissue: () => `⚠ Bono de Tejido Profundo`,
 };

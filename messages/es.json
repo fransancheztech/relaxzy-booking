@@ -1681,6 +1681,10 @@
       },
       "voucherSaleDeepTissue": {
         "default": "No se venden bonos para {service}. Elige otro tratamiento, o ninguno."
+      },
+      "voucherOnDiscountedBooking": {
+        "default": "La reserva cuesta {price}, menos que {service} {minutes} min en la tarifa del {date} ({standard}): parece llevar otro descuento. La reserva en la que se usa un bono no puede tener ninguna otra promoción ni descuento.",
+        "withDiscount": "La reserva cuesta {price}, menos que {service} {minutes} min en la tarifa del {date} ({standard}) menos el descuento de la nota del bono ({discount}), que serían {expected}: parece llevar otro descuento. La reserva en la que se usa un bono no puede tener ninguna otra promoción ni descuento."
       }
     },
     "hintDayHours": "{hours} hoy",

@@ -176,3 +176,56 @@ export const voucherOldPrice: Rule = {
     return out;
   },
 };
+
+/**
+ * A voucher used on a booking that already has another discount: the voucher guide says "la reserva
+ * en la que se usa el bono no puede tener ninguna otra promoción ni descuento", and the promotions
+ * guidelines exclude redeeming gift cards. Bookings record no promotion (discounts live in the notes),
+ * so the sign is the price: lower than its treatment and length cost in Services on the voucher's sale
+ * day (vouchers keep their old prices) minus the discount in the voucher's own note, which is allowed.
+ * All vouchers. Quiet when it can't judge: the sale day's price is unknown (a voucher older than the
+ * price history), or the voucher's note mentions a promotion or discount with no amount it can read
+ * ("Promoción parejas", "efectivo, se puede descontar 5€"). Left to the old-prices rule (3.8) when the
+ * price list changed between the sale and the booking, so one problem never warns twice.
+ * Replayed on the 84 voucher uses since 01/05/2026 (2026-12-07): it warns on 2.
+ */
+/** A voucher note that speaks of a promotion or discount (its amount may not be readable). */
+const MENTIONS_DISCOUNT = /promo|descuent|descont|dto|efectivo/i;
+
+export const voucherOnDiscountedBooking: Rule = {
+  id: "voucherOnDiscountedBooking",
+  code: "VOUCHER_ON_DISCOUNTED_BOOKING",
+  evaluate: (ctx) => {
+    const out: Out[] = [];
+    for (const u of usesOf(ctx)) {
+      const price = u.booking.price;
+      const sale = u.tariffOnSaleDay;
+      const now = u.tariffOnBookingDay;
+      if (price === null || sale === null) continue;
+      if (now !== null && sale !== now) continue;
+      const discount = noteDiscount(u.voucher.notes);
+      if (discount === null && MENTIONS_DISCOUNT.test(u.voucher.notes ?? "")) continue;
+      const standard = sale;
+      const expected = standard - (discount ?? 0);
+      if (price >= expected - 0.005) continue;
+      out.push({
+        ruleId: "voucherOnDiscountedBooking",
+        key: `voucherOnDiscountedBooking:${u.voucher.code}:${price}`,
+        bookingKey: u.bookingKey,
+        variant: discount ? "withDiscount" : null,
+        params: {
+          code: u.voucher.code,
+          service: u.booking.serviceName,
+          minutes: minutesOf(u),
+          date: formatBusinessDate(u.voucher.soldAt),
+          standard: euros(standard),
+          discount: discount ? euros(discount) : "",
+          expected: euros(expected),
+          price: euros(price),
+        },
+        note: NOTES.voucherOnDiscountedBooking(u.voucher.code, price, expected),
+      });
+    }
+    return out;
+  },
+};

@@ -1681,6 +1681,10 @@
       },
       "voucherSaleDeepTissue": {
         "default": "No vouchers are sold for {service}. Choose another treatment, or none."
+      },
+      "voucherOnDiscountedBooking": {
+        "default": "The booking costs {price}, less than {service} {minutes} min in the price list of {date} ({standard}): it seems to have another discount. A booking paid with a voucher can't have any other promotion or discount.",
+        "withDiscount": "The booking costs {price}, less than {service} {minutes} min in the price list of {date} ({standard}) minus the discount in the voucher's note ({discount}), which would be {expected}: it seems to have another discount. A booking paid with a voucher can't have any other promotion or discount."
       }
     },
     "hintDayHours": "{hours} today",

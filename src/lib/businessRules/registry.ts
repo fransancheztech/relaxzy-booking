@@ -6,7 +6,14 @@ import { mealBreak } from "./rules/mealBreak";
 import { requestedTherapist } from "./rules/requestedTherapist";
 import { therapistOverlap } from "./rules/therapistOverlap";
 import { workingHours } from "./rules/workingHours";
-import { voucherDates, voucherDeepTissue, voucherNotCombinable, voucherOldPrice, voucherUseWhole } from "./rules/voucherUse";
+import {
+  voucherDates,
+  voucherDeepTissue,
+  voucherNotCombinable,
+  voucherOldPrice,
+  voucherOnDiscountedBooking,
+  voucherUseWhole,
+} from "./rules/voucherUse";
 import { voucherMinimumData, voucherSaleDeepTissue, voucherSaleNote } from "./rules/voucherSale";
 import type { BusinessAction, Rule, RuleLevel } from "./types";
 
@@ -27,6 +34,7 @@ const voucherUseRules: { rule: Rule; level: RuleLevel }[] = [
   { rule: voucherNotCombinable, level: "warn" },
   { rule: voucherDates, level: "warn" },
   { rule: voucherOldPrice, level: "warn" },
+  { rule: voucherOnDiscountedBooking, level: "warn" },
 ];
 
 /**

@@ -2,7 +2,7 @@
 
 Plan written 2026-12-06 and rescoped the same day by the user. From the backlog item "Promociones con
 periodos de validez", the guidelines CRONOLOGÍA DE PRECIOS Y PROMOCIONES, COUPLES MASSAGE PROMOTION,
-PROMOCIÓN TARJETAS REGALO NAVIDAD REYES and GUÍA DE BONOS Y TARJETAS REGALO. Status: the Promociones page is built (2026-12-07): `src/app/promotions/`, `src/lib/promotions/promotions.ts`, `/api/promotions`; table and the five known promotions in `prisma/manual-migrations/2026-12-07-promotions.sql`. The warning of section 4 is still to do.
+PROMOCIÓN TARJETAS REGALO NAVIDAD REYES and GUÍA DE BONOS Y TARJETAS REGALO. Status: the Promociones page is built (2026-12-07): `src/app/promotions/`, `src/lib/promotions/promotions.ts`, `/api/promotions`; table and the five known promotions in `prisma/manual-migrations/2026-12-07-promotions.sql`. The warning of section 4 is built too (2026-12-07): rule `voucherOnDiscountedBooking` in `src/lib/businessRules/rules/voucherUse.ts`.
 
 ## Goal (user, 2026-12-06)
 
@@ -70,6 +70,11 @@ promotion field, the sign is the price: the booking costs less than it should.
   it; a voucher note writing its discount in an unusual way isn't recognised (the usual "Promo -5 €",
   "5 € descontados por pago en efectivo" are).
 - No schema change: it can be built independently of the page.
+- *Built 2026-12-07, refined after replaying it on the 84 voucher uses since 01/05/2026:* it stays
+  quiet when the voucher's sale-day price is unknown (vouchers older than the price history were
+  warned at today's prices) and when the voucher's note mentions a promotion or discount with no
+  readable amount ("Promoción parejas", "efectivo, se puede descontar 5€"). It then warns on 2 of the
+  84: 28/07/2026 (50 € instead of 55 €) and 31/10/2026 (55 € instead of 60 €).
 
 ## Decisions
 
