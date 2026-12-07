@@ -3,14 +3,14 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth/getCurrentUserId";
 import { getCurrentUserRole } from "@/lib/auth/getCurrentUserRole";
 import {
-  canUsePromotions,
+  canEditPromotions,
   listPromotions,
   PromotionError,
   promotionData,
   readPromotionInput,
 } from "@/lib/promotions/promotions";
 
-// One promotion of the chronology (src/lib/promotions/promotions.ts). Admins and receptionists.
+// One promotion of the chronology (src/lib/promotions/promotions.ts). Changing or deleting it: admins only.
 
 type Context = { params: Promise<{ id: string }> };
 
@@ -19,8 +19,8 @@ const exists = async (id: string) =>
 
 // PATCH /api/promotions/[id]  { name, applies_to, starts_on, ends_on?, detail?, guideline_id? } → { promotions }
 export async function PATCH(req: NextRequest, context: Context) {
-  if (!canUsePromotions(await getCurrentUserRole())) {
-    return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
+  if (!canEditPromotions(await getCurrentUserRole())) {
+    return NextResponse.json({ error: "ADMIN_ONLY" }, { status: 403 });
   }
   const { id } = await context.params;
   try {
@@ -44,8 +44,8 @@ export async function PATCH(req: NextRequest, context: Context) {
 
 // DELETE /api/promotions/[id] → { promotions } (soft delete)
 export async function DELETE(_req: NextRequest, context: Context) {
-  if (!canUsePromotions(await getCurrentUserRole())) {
-    return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
+  if (!canEditPromotions(await getCurrentUserRole())) {
+    return NextResponse.json({ error: "ADMIN_ONLY" }, { status: 403 });
   }
   const { id } = await context.params;
   try {

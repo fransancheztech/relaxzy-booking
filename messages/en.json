@@ -1739,7 +1739,8 @@
       "PROMOTION_END_BEFORE_START": "The end date can't be before the start date.",
       "PROMOTION_GUIDELINE": "That guideline no longer exists.",
       "PROMOTION_NOT_FOUND": "That promotion no longer exists.",
-      "FORBIDDEN": "You don't have access to promotions."
+      "FORBIDDEN": "You don't have access to promotions.",
+      "ADMIN_ONLY": "Only an admin can add, change or delete promotions."
     }
   }
 }

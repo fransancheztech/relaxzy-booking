@@ -4,15 +4,18 @@ import { dbToIsoDay, isIsoDay, isoDayToDb } from "@/utils/dbDate";
 // The promotions chronology (table promotions, prisma/manual-migrations/2026-12-07-promotions.sql;
 // plans/2026-12-06-promotions.md): past, present and future promotions and their dates. Information
 // only: bookings and vouchers don't reference it, and no price is worked out from it. Admins and
-// receptionists read and maintain it.
+// receptionists read it; only admins maintain it (user, 2026-12-07).
 
 type Db = Prisma.TransactionClient;
 
 export type PromotionAppliesTo = promotion_applies_to;
 export const APPLIES_TO = Object.values(promotion_applies_to) as PromotionAppliesTo[];
 
-/** Who may see and maintain the promotions: admins and receptionists, not therapists. */
+/** Who may see the promotions: admins and receptionists, not therapists. */
 export const canUsePromotions = (role: string | null) => role === "admin" || role === "receptionist";
+
+/** Who may add, change or delete them: admins only (user, 2026-12-07). */
+export const canEditPromotions = (role: string | null) => role === "admin";
 
 export type Promotion = {
   id: string;

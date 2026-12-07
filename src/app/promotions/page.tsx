@@ -26,6 +26,7 @@ import MenuBookIcon from "@mui/icons-material/MenuBook";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "react-toastify";
 import { useLayout } from "../context/LayoutContext";
+import { useRole } from "@/hooks/useRole";
 import { businessTodayIso, formatIsoDay } from "@/utils/businessTime";
 import type { GuidelineOption, PriceChangeDay, Promotion } from "@/lib/promotions/promotions";
 import PromotionsTimeline, { APPLIES_TO_COLOR, promotionDays } from "./PromotionsTimeline";
@@ -37,15 +38,18 @@ const statusOf = (p: Promotion, today: string): Status =>
 const STATUS_COLOR: Record<Status, "success" | "info" | "default"> = { active: "success", upcoming: "info", ended: "default" };
 
 /**
- * Promotions: a live chronology of past, present and future promotions and their dates, kept by
- * admins and receptionists (plans/2026-12-06-promotions.md). Information only: discounts are worked
- * out by hand and written in the bookings' and vouchers' notes, as the guidelines say.
+ * Promotions: a live chronology of past, present and future promotions and their dates
+ * (plans/2026-12-06-promotions.md). Admins keep it; receptionists consult it, read-only (user,
+ * 2026-12-07). Information only: discounts are worked out by hand and written in the bookings' and
+ * vouchers' notes, as the guidelines say.
  */
 export default function PromotionsPage() {
   const t = useTranslations("Promotions");
   const tCommon = useTranslations("Common");
   const locale = useLocale();
   const { setButtonLabel, setOnButtonClick } = useLayout();
+  // Only admins add, change or delete promotions (the routes refuse anyone else).
+  const { isAdmin } = useRole();
 
   const [promotions, setPromotions] = useState<Promotion[]>([]);
   const [priceChanges, setPriceChanges] = useState<PriceChangeDay[]>([]);
@@ -79,13 +83,14 @@ export default function PromotionsPage() {
   }, [load]);
 
   useEffect(() => {
+    if (!isAdmin) return;
     setButtonLabel(t("newPromotion"));
     setOnButtonClick(() => () => setEditing({ promotion: null }));
     return () => {
       setButtonLabel("");
       setOnButtonClick(null);
     };
-  }, [setButtonLabel, setOnButtonClick, t]);
+  }, [isAdmin, setButtonLabel, setOnButtonClick, t]);
 
   // Each guideline's title in the app's language (falling back to any version it has).
   const guidelines = useMemo(
@@ -152,18 +157,20 @@ export default function PromotionsPage() {
                     <Typography fontWeight={600}>{p.name}</Typography>
                     <Chip size="small" color={STATUS_COLOR[status]} label={t(`status.${status}`)} />
                     <Chip size="small" variant="outlined" label={t(`appliesToValue.${p.applies_to}`)} />
-                    <Box sx={{ ml: "auto", whiteSpace: "nowrap" }}>
-                      <Tooltip title={tCommon("edit")}>
-                        <IconButton size="small" onClick={() => setEditing({ promotion: p })}>
-                          <EditIcon fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
-                      <Tooltip title={tCommon("delete")}>
-                        <IconButton size="small" onClick={() => setToDelete(p)}>
-                          <DeleteIcon fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
-                    </Box>
+                    {isAdmin && (
+                      <Box sx={{ ml: "auto", whiteSpace: "nowrap" }}>
+                        <Tooltip title={tCommon("edit")}>
+                          <IconButton size="small" onClick={() => setEditing({ promotion: p })}>
+                            <EditIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title={tCommon("delete")}>
+                          <IconButton size="small" onClick={() => setToDelete(p)}>
+                            <DeleteIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                      </Box>
+                    )}
                   </Box>
                   <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
                     {p.ends_on

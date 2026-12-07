@@ -7,8 +7,9 @@ PROMOCIÓN TARJETAS REGALO NAVIDAD REYES and GUÍA DE BONOS Y TARJETAS REGALO. S
 ## Goal (user, 2026-12-06)
 
 A **live chronology of promotions**: one place to see past and current promotions and the days each was
-active, like the CRONOLOGÍA DE PRECIOS Y PROMOCIONES guideline, but kept up to date in the app and
-editable by admins **and** receptionists.
+active, like the CRONOLOGÍA DE PRECIOS Y PROMOCIONES guideline, but kept up to date in the app.
+Admins maintain it; receptionists consult it read-only (user, 2026-12-07; first planned as editable
+by both).
 
 ## What it does NOT do (user, 2026-12-06)
 
@@ -31,7 +32,8 @@ so a price change entered on the Services page appears in the chronology by itse
 
 ## 2. The page "Promociones"
 
-For admins and receptionists (therapists don't see it), in the menu.
+For admins and receptionists (therapists don't see it), in the menu. Only admins add, edit and
+delete; receptionists see the same page read-only (user, 2026-12-07).
 
 - **Timeline**, like the chart in the CRONOLOGÍA guideline: a bar per promotion over the months, the
   current ones reaching today, and a mark on each day the price list changed.

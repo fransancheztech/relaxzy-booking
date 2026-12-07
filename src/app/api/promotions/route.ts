@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth/getCurrentUserId";
 import { getCurrentUserRole } from "@/lib/auth/getCurrentUserRole";
 import {
+  canEditPromotions,
   canUsePromotions,
   guidelineOptions,
   listPromotions,
@@ -12,7 +13,8 @@ import {
   readPromotionInput,
 } from "@/lib/promotions/promotions";
 
-// The promotions chronology (src/lib/promotions/promotions.ts). Admins and receptionists.
+// The promotions chronology (src/lib/promotions/promotions.ts). Admins and receptionists read it;
+// only admins add to it.
 
 // GET /api/promotions → { promotions, priceChanges, guidelines }
 export async function GET() {
@@ -34,8 +36,8 @@ export async function GET() {
 
 // POST /api/promotions  { name, applies_to, starts_on, ends_on?, detail?, guideline_id? } → { promotions }
 export async function POST(req: NextRequest) {
-  if (!canUsePromotions(await getCurrentUserRole())) {
-    return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
+  if (!canEditPromotions(await getCurrentUserRole())) {
+    return NextResponse.json({ error: "ADMIN_ONLY" }, { status: 403 });
   }
   try {
     const input = await readPromotionInput(prisma, await req.json());
